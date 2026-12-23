@@ -1,7 +1,24 @@
-import * as pdfjsLib from 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.7.76/build/pdf.min.mjs';
+// pdf.js is loaded lazily. If the CDN is unreachable the findings, the verdict
+// and the audio still work; only the page viewer is lost, and it says so.
+let pdfjsLib = null;
+let pdfjsError = null;
 
-pdfjsLib.GlobalWorkerOptions.workerSrc =
-  'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.7.76/build/pdf.worker.min.mjs';
+async function loadPdfjs() {
+  if (pdfjsLib || pdfjsError) return pdfjsLib;
+  try {
+    pdfjsLib = await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.7.76/build/pdf.min.mjs');
+    pdfjsLib.GlobalWorkerOptions.workerSrc =
+      'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.7.76/build/pdf.worker.min.mjs';
+    return pdfjsLib;
+  } catch (err) {
+    pdfjsError = err;
+    const body = $('viewer-body');
+    if (body) body.innerHTML = '<p class="skeleton" style="padding:18px">The page viewer could not load, so the document is not shown. Every finding below still carries its page number.</p>';
+    const foot = $('viewer-foot');
+    if (foot) foot.textContent = 'Page viewer unavailable in this browser session.';
+    return null;
+  }
+}
 
 const $ = (id) => document.getElementById(id);
 const inr = (v) =>
@@ -68,13 +85,22 @@ async function api(path, options) {
 /* ---------- pdf viewer ---------- */
 
 async function loadPdf(url) {
-  state.pdfDoc = await pdfjsLib.getDocument({ url, isEvalSupported: false }).promise;
-  state.pageNum = 1;
-  await renderPage(1);
+  const lib = await loadPdfjs();
+  if (!lib) return false;
+  try {
+    state.pdfDoc = await lib.getDocument({ url, isEvalSupported: false }).promise;
+    state.pageNum = 1;
+    await renderPage(1);
+    return true;
+  } catch (err) {
+    $('viewer-foot').textContent = 'The document could not be opened here. The page numbers below are still correct.';
+    return false;
+  }
 }
 
 async function renderPage(num) {
   if (!state.pdfDoc) return;
+  if (!pdfjsLib) return;
   const page = await state.pdfDoc.getPage(num);
   const canvas = $('pdf-canvas');
   const bodyWidth = $('viewer-body').clientWidth || 380;
@@ -335,8 +361,7 @@ async function loadSample() {
       return r.json();
     });
     data.verdict_source = data.verdict_source || 'model';
-    data.audio = `/${data.audio || 'sample/verdict.mp3'}`.replace('//', '/');
-    if (!data.audio.includes('sample/')) data.audio = '/sample/verdict.mp3';
+    data.audio = data.source ? '/sample/verdict.mp3' : data.audio || null;
     await loadPdf('/sample/specimen.pdf');
     renderAll(data);
     stepsDoneThrough('voice');
@@ -356,10 +381,17 @@ async function runLive(file) {
   try {
     // Local page count and preview first, so the user sees the document immediately.
     const buf = await file.arrayBuffer();
-    state.pdfDoc = await pdfjsLib.getDocument({ data: new Uint8Array(buf), isEvalSupported: false }).promise;
-    await renderPage(1);
-    const pages = state.pdfDoc.numPages;
-    $('upload-meta').textContent = `${file.name} · ${pages} pages · ${(file.size / 1048576).toFixed(1)} MB`;
+    const lib = await loadPdfjs();
+    if (lib) {
+      try {
+        state.pdfDoc = await lib.getDocument({ data: new Uint8Array(buf), isEvalSupported: false }).promise;
+        await renderPage(1);
+      } catch {
+        state.pdfDoc = null;
+      }
+    }
+    const pages = state.pdfDoc ? state.pdfDoc.numPages : null;
+    $('upload-meta').textContent = `${file.name}${pages ? ` · ${pages} pages` : ''} · ${(file.size / 1048576).toFixed(1)} MB`;
 
     const sum = Number($('sum-insured').value) || null;
     const form = new FormData();
