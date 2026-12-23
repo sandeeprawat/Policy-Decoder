@@ -1,0 +1,18 @@
+{
+  "name": "policy-decoder",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Find the clauses in an insurance policy or loan agreement that cost you money, with page-anchored citations and a spoken Hindi verdict.",
+  "scripts": {
+    "dev": "netlify dev",
+    "pipeline": "node scripts/run-pipeline.mjs"
+  },
+  "dependencies": {
+    "@netlify/blobs": "^8.1.0",
+    "pdf-lib": "^1.17.1"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

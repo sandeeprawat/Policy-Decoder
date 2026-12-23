@@ -1,0 +1,1004 @@
+{
+ "generated_at": "2026-12-23T17:57:10.123Z",
+ "source": {
+  "title": "Arogya Sanjeevani, Niva Bupa Health Insurance Co. Ltd. (IRDAI standard wording)",
+  "publisher": "Insurance Regulatory and Development Authority of India",
+  "url": "https://irdai.gov.in/documents/37343/931203/NBHHLIP22151V012122_HEALTH2134.pdf/ddc465e4-2012-c8bf-c582-7463e0c75c74?download=true",
+  "pages_used": "pages 1, 2, 3, 5, 6, 11, 12 and 15 of the 26-page document",
+  "file": "specimen.pdf"
+ },
+ "analysis": {
+  "document": {
+   "type": "health_insurance",
+   "insurer_or_lender": "Niva Bupa Health Insurance Company Limited",
+   "product_name": "Arogya Sanjeevani",
+   "sum_insured_inr": 500000,
+   "sum_insured_source": "supplied",
+   "sum_insured_display": "₹5,00,000"
+  },
+  "pages_processed": 8,
+  "clauses_total": 31,
+  "clauses_kept": 31,
+  "clauses_dropped_no_anchor": 0,
+  "clauses": [
+   {
+    "id": "c4",
+    "number": "3.19",
+    "title": "Grace Period",
+    "type": "waiting_period",
+    "text": "Grace Period means specified period of time immediately following the premium due date during which a payment can be made to renew or continue the Policy in force without loss of continuity benefits such as waiting period and coverage of pre-existing diseases. Coverage is not available for the period for which no premium is received.",
+    "percent": null,
+    "amount_inr": null,
+    "duration_months": null,
+    "duration_days": null,
+    "applies_to": "continuity benefits",
+    "page": 3,
+    "bbox": null,
+    "region": [
+     0.11304989047772625,
+     0.219568509977195,
+     0.922295671707317,
+     0.24051135490307868
+    ],
+    "confidence": 0.286,
+    "exposure_inr": 500000,
+    "formula": "a claim inside the waiting period pays nothing, so the whole ₹5,00,000 is at stake",
+    "assumptions": [
+     "a claim falls inside the waiting period"
+    ],
+    "bucket": "rejection_risk",
+    "trigger": "no cover for a stated period"
+   },
+   {
+    "id": "c9",
+    "number": "3.52",
+    "title": "Waiting Period",
+    "type": "waiting_period",
+    "text": "Waiting Period means a period from the inception of this Policy during which specified diseases/treatments are not covered. On completion of the period, diseases/treatments shall be covered provided the Policy has been continuously renewed without any break.",
+    "percent": null,
+    "amount_inr": null,
+    "duration_months": null,
+    "duration_days": null,
+    "applies_to": "specified diseases/treatments",
+    "page": 4,
+    "bbox": null,
+    "region": [
+     0.08247314923200966,
+     0.7658436907069555,
+     0.9223788294013302,
+     0.8006120772519955
+    ],
+    "confidence": 0.286,
+    "exposure_inr": 500000,
+    "formula": "a claim inside the waiting period pays nothing, so the whole ₹5,00,000 is at stake",
+    "assumptions": [
+     "a claim falls inside the waiting period"
+    ],
+    "bucket": "rejection_risk",
+    "trigger": "no cover for a stated period"
+   },
+   {
+    "id": "c11",
+    "number": "4.1.ii",
+    "title": "Intensive Care Unit (ICU) / Intensive Cardiac Care Unit (ICCU) expenses",
+    "type": "sub_limit",
+    "text": "Intensive Care Unit (ICU) / Intensive Cardiac Care Unit (ICCU) expenses up to 5% of sum insured subject to maximum of Rs. 10,000/- per day.",
+    "percent": 5,
+    "amount_inr": 10000,
+    "duration_months": null,
+    "duration_days": null,
+    "applies_to": "ICU / ICCU",
+    "page": 5,
+    "bbox": [
+     0.15121951219512192,
+     0.16997900028506271,
+     0.9142852920782099,
+     0.19460485547320408
+    ],
+    "region": [
+     0.10083537727474298,
+     0.1649790002850627,
+     0.9223392516307194,
+     0.19960485547320408
+    ],
+    "confidence": 0.286,
+    "exposure_inr": 56000,
+    "formula": "cap ₹10,000/day against a ₹18,000/day ICU for 2 days with ₹45,000/day of associated costs: insurer pays ₹70,000 of ₹1,26,000, you pay ₹56,000",
+    "assumptions": [
+     "₹18,000/day ICU in a metro private hospital",
+     "2 ICU days",
+     "associated medical costs at 2.5× the room rate"
+    ],
+    "bucket": "every_claim",
+    "trigger": null
+   },
+   {
+    "id": "c10",
+    "number": "4.1.i",
+    "title": "Room Rent, Boarding, Nursing Expenses",
+    "type": "room_rent_cap",
+    "text": "Room Rent, Boarding, Nursing Expenses as provided by the Hospital/ Nursing Home up to 2% of the sum insured subject to maximum of Rs.5000/- per day.",
+    "percent": 2,
+    "amount_inr": 5000,
+    "duration_months": null,
+    "duration_days": null,
+    "applies_to": "Room Rent, Boarding, Nursing Expenses",
+    "page": 5,
+    "bbox": [
+     0.15121951219512192,
+     0.14261297976054732,
+     0.9149023047772625,
+     0.16723883494868869
+    ],
+    "region": [
+     0.10449379090102802,
+     0.13761297976054732,
+     0.9229261514493045,
+     0.1722388349486887
+    ],
+    "confidence": 0.9311,
+    "exposure_inr": 42000,
+    "formula": "cap ₹5,000/day against a ₹8,000/day room for 4 days with ₹20,000/day of associated costs: insurer pays ₹70,000 of ₹1,12,000, you pay ₹42,000",
+    "assumptions": [
+     "₹8,000/day room in a metro private hospital",
+     "4 room days",
+     "associated medical costs at 2.5× the room rate"
+    ],
+    "bucket": "every_claim",
+    "trigger": null
+   },
+   {
+    "id": "c2",
+    "number": "3.11.",
+    "title": "Co-payment",
+    "type": "co_pay",
+    "text": "Co-payment means a cost sharing requirement under a health insurance policy that provides that the policyholder/insured will bear a specified percentage of the admissible claims amount. A co- payment does not reduce the Sum Insured.",
+    "percent": 5,
+    "amount_inr": null,
+    "duration_months": null,
+    "duration_days": null,
+    "applies_to": "admissible claims amount",
+    "page": 2,
+    "bbox": null,
+    "region": [
+     0.08246994893368272,
+     0.4107386924173318,
+     0.9227020595323522,
+     0.4316815373432155
+    ],
+    "confidence": 0.286,
+    "exposure_inr": 25000,
+    "formula": "5% co-pay × ₹5,00,000 sum insured = ₹25,000 out of your pocket",
+    "assumptions": [
+     "a claim that uses the full sum insured"
+    ],
+    "bucket": "every_claim",
+    "trigger": null
+   },
+   {
+    "id": "c27",
+    "number": "9.5.",
+    "title": "Co-payment",
+    "type": "co_pay",
+    "text": "Each and every claim under the Policy shall be subject to a Copayment of 5% applicable to claim amount admissible and payable as per the terms and conditions of the Policy. The amount payable shall be after deduction of the copayment.",
+    "percent": 5,
+    "amount_inr": null,
+    "duration_months": null,
+    "duration_days": null,
+    "applies_to": "claim amount admissible and payable",
+    "page": 7,
+    "bbox": [
+     0.12098367264664381,
+     0.45464975285062714,
+     0.9142672174964723,
+     0.4929586183010262
+    ],
+    "region": [
+     0.11305083719814552,
+     0.44964975285062714,
+     0.9222000529449706,
+     0.4979586183010262
+    ],
+    "confidence": 0.9668,
+    "exposure_inr": 25000,
+    "formula": "5% co-pay × ₹5,00,000 sum insured = ₹25,000 out of your pocket",
+    "assumptions": [
+     "a claim that uses the full sum insured"
+    ],
+    "bucket": "every_claim",
+    "trigger": null
+   },
+   {
+    "id": "c29",
+    "number": "9.6.ii.",
+    "title": "Claim Settlement (provision for Penal Interest)",
+    "type": "penalty",
+    "text": "ln the case of delay in the payment of a claim, the Company shall be liable to pay interest to the policyholder from the date of receipt of last necessary document to the date of payment of claim at a rate 2% above the bank rate.",
+    "percent": 2,
+    "amount_inr": null,
+    "duration_months": null,
+    "duration_days": null,
+    "applies_to": "delay in the payment of a claim",
+    "page": 7,
+    "bbox": [
+     0.1814486325337633,
+     0.550312048745724,
+     0.913658872404757,
+     0.5886209141961232
+    ],
+    "region": [
+     0.11305692064906267,
+     0.545312048745724,
+     0.921585624402338,
+     0.5936209141961232
+    ],
+    "confidence": 0.286,
+    "exposure_inr": 10000,
+    "formula": "₹10,000 charged to you under this clause",
+    "assumptions": [],
+    "bucket": "every_claim",
+    "trigger": null
+   },
+   {
+    "id": "c31",
+    "number": "9.6.iv.",
+    "title": "Claim Settlement (Penal Interest for Investigation)",
+    "type": "penalty",
+    "text": "ln case of delay beyond stipulated 45 days, the Company shall be liable to pay interest to the policyholder at a rate 2% above the bank rate from the date of receipt of last necessary document to the date of payment of claim.",
+    "percent": 2,
+    "amount_inr": null,
+    "duration_months": null,
+    "duration_days": 45,
+    "applies_to": "delay beyond stipulated 45 days",
+    "page": 7,
+    "bbox": null,
+    "region": [
+     0.11305574951421082,
+     0.6409505892246294,
+     0.9217039090223744,
+     0.6618934341505132
+    ],
+    "confidence": 0.286,
+    "exposure_inr": 10000,
+    "formula": "₹10,000 charged to you under this clause",
+    "assumptions": [],
+    "bucket": "every_claim",
+    "trigger": null
+   },
+   {
+    "id": "c15",
+    "number": "4.3",
+    "title": "Cataract Treatment",
+    "type": "sub_limit",
+    "text": "The Company shall indemnify medical expenses incurred for treatment of Cataract, subject to a limit of 25% of Sum Insured or Rs.40,000/-, whichever is lower, per each eye in one policy year.",
+    "percent": 25,
+    "amount_inr": 40000,
+    "duration_months": null,
+    "duration_days": null,
+    "applies_to": "Cataract Treatment",
+    "page": 5,
+    "bbox": [
+     0.09070751864543437,
+     0.607039528791334,
+     0.9145376605523079,
+     0.6316653839794756
+    ],
+    "region": [
+     0.08246921722636563,
+     0.602039528791334,
+     0.9227759619713767,
+     0.6366653839794756
+    ],
+    "confidence": 0.9203,
+    "exposure_inr": 5000,
+    "formula": "cap of ₹40,000 against a typical ₹45,000 cataract surgery at a private hospital: you pay ₹5,000 of the bill",
+    "assumptions": [
+     "reference cost: ₹45,000 for cataract surgery at a private hospital"
+    ],
+    "bucket": "every_claim",
+    "trigger": null
+   },
+   {
+    "id": "c12",
+    "number": "4.1.1.v",
+    "title": "road Ambulance",
+    "type": "sub_limit",
+    "text": "Expenses incurred on road Ambulance subject to a maximum of Rs.2000/- per hospitalisation.",
+    "percent": null,
+    "amount_inr": 2000,
+    "duration_months": null,
+    "duration_days": null,
+    "applies_to": "road Ambulance",
+    "page": 5,
+    "bbox": [
+     0.2344621378754283,
+     0.33392569355758267,
+     0.9148228853053818,
+     0.3585515487457241
+    ],
+    "region": [
+     0.19915621232009673,
+     0.32892569355758267,
+     0.9219086939488005,
+     0.3635515487457241
+    ],
+    "confidence": 0.286,
+    "exposure_inr": 3000,
+    "formula": "cap of ₹2,000 against a typical ₹5,000 road ambulance: you pay ₹3,000 of the bill",
+    "assumptions": [
+     "reference cost: ₹5,000 for road ambulance"
+    ],
+    "bucket": "every_claim",
+    "trigger": null
+   },
+   {
+    "id": "c3",
+    "number": "3.16.",
+    "title": "Disclosure to information norm",
+    "type": "penalty",
+    "text": "Disclosure to information norm: The policy shall be void and all premium paid thereon shall be forfeited to the Company in the event of misrepresentation, mis-description or non-disclosure of any material fact.",
+    "percent": null,
+    "amount_inr": null,
+    "duration_months": null,
+    "duration_days": null,
+    "applies_to": "premium paid",
+    "page": 2,
+    "bbox": null,
+    "region": [
+     0.08246935227978229,
+     0.7795267009692132,
+     0.9227623215762949,
+     0.800469545895097
+    ],
+    "confidence": 0.286,
+    "exposure_inr": 0,
+    "formula": "₹0 charged to you under this clause",
+    "assumptions": [],
+    "bucket": "every_claim",
+    "trigger": null
+   },
+   {
+    "id": "c7",
+    "number": "3.47",
+    "title": "Room Rent",
+    "type": "room_rent_cap",
+    "text": "Room Rent means the amount charged by a hospital towards Room and Boarding expenses and shall include the associated medical expenses.",
+    "percent": null,
+    "amount_inr": null,
+    "duration_months": null,
+    "duration_days": null,
+    "applies_to": "Room and Boarding expenses",
+    "page": 4,
+    "bbox": null,
+    "region": [
+     0.08246688301955249,
+     0.5063772328962372,
+     0.9230117168595041,
+     0.5273200778221209
+    ],
+    "confidence": 0.286,
+    "exposure_inr": 0,
+    "formula": "Room rent limit stated without a usable cap.",
+    "assumptions": [],
+    "bucket": "every_claim",
+    "trigger": null
+   },
+   {
+    "id": "c8",
+    "number": "3.48",
+    "title": "Sub-limit",
+    "type": "sub_limit",
+    "text": "Sub-limit means a cost sharing requirement under a health insurance policy in which an insurer would not be liable to pay any amount in excess of the pre-defined limit.",
+    "percent": null,
+    "amount_inr": null,
+    "duration_months": null,
+    "duration_days": null,
+    "applies_to": "cost sharing requirement",
+    "page": 4,
+    "bbox": null,
+    "region": [
+     0.0824728871880669,
+     0.5473074877423033,
+     0.9224052958395482,
+     0.568250332668187
+    ],
+    "confidence": 0.286,
+    "exposure_inr": 0,
+    "formula": "Sub-limit stated without a usable cap.",
+    "assumptions": [],
+    "bucket": "every_claim",
+    "trigger": null
+   },
+   {
+    "id": "c18",
+    "number": "4.6",
+    "title": "Day care treatment procedures",
+    "type": "sub_limit",
+    "text": "The following procedures will be covered (wherever medically indicated) either as inpatient or as part of day care treatment in a hospital up to 50% of Sum Insured, specified in the policy schedule, during the policy period:",
+    "percent": 50,
+    "amount_inr": null,
+    "duration_months": null,
+    "duration_days": null,
+    "applies_to": "day care treatment",
+    "page": 5,
+    "bbox": null,
+    "region": [
+     0.08246698380568432,
+     0.7933522425883694,
+     0.9230015374601893,
+     0.8142950875142532
+    ],
+    "confidence": 0.286,
+    "exposure_inr": 0,
+    "formula": "cap of ₹2,50,000; what it costs you depends on the final bill",
+    "assumptions": [
+     "no reference cost for this treatment"
+    ],
+    "bucket": "every_claim",
+    "trigger": null
+   },
+   {
+    "id": "c20",
+    "number": "9.1.(iv)",
+    "title": "Procedure for Cashless claims",
+    "type": "other",
+    "text": "At the time of discharge, the insured person has to verify and sign the discharge papers, pay for non-medical and inadmissible expenses.",
+    "percent": null,
+    "amount_inr": null,
+    "duration_months": null,
+    "duration_days": null,
+    "applies_to": "non-medical and inadmissible expenses",
+    "page": 6,
+    "bbox": null,
+    "region": [
+     0.1131157582463213,
+     0.28784102993158495,
+     0.9156430270792177,
+     0.32250251795895096
+    ],
+    "confidence": 0.286,
+    "exposure_inr": 0,
+    "formula": "flagged by the extractor; no rupee effect could be computed",
+    "assumptions": [],
+    "bucket": "every_claim",
+    "trigger": null
+   },
+   {
+    "id": "c1",
+    "number": "2",
+    "title": "OPERATIVE CLAUSE",
+    "type": "claim_condition",
+    "text": "If during the policy period one or more Insured Person(s) is required to be hospitalized for treatment of an Illness or Injury at a Hospital/ Day Care Centre, following Medical Advice of a duly qualified Medical Practitioner, the Company shall indemnify Medically necessary, expenses towards the Coverage mentioned in the policy schedule.",
+    "percent": null,
+    "amount_inr": null,
+    "duration_months": null,
+    "duration_days": null,
+    "applies_to": "hospitalization for treatment of an Illness or Injury",
+    "page": 1,
+    "bbox": null,
+    "region": [
+     0.08570751864543437,
+     0.18935186231470924,
+     0.27175663495263047,
+     0.21029470724059293
+    ],
+    "confidence": 0.286,
+    "exposure_inr": 0,
+    "formula": "a condition you must meet for the claim to be paid at all",
+    "assumptions": [],
+    "bucket": "rejection_risk",
+    "trigger": "condition on the claim"
+   },
+   {
+    "id": "c5",
+    "number": "3.21",
+    "title": "Hospitalisation",
+    "type": "claim_condition",
+    "text": "Hospitalisation means admission in a hospital for a minimum period of twenty-four (24) consecutive 'In-patient care' hours except for specified procedures/ treatments, where such admission could be for a period of less than twenty four (24) consecutive hours.",
+    "percent": null,
+    "amount_inr": null,
+    "duration_months": null,
+    "duration_days": 24,
+    "applies_to": "Hospitalisation",
+    "page": 3,
+    "bbox": null,
+    "region": [
+     0.08246745346905865,
+     0.45164519184720636,
+     0.9229541014593831,
+     0.4725880367730901
+    ],
+    "confidence": 0.286,
+    "exposure_inr": 0,
+    "formula": "a condition you must meet for the claim to be paid at all",
+    "assumptions": [],
+    "bucket": "rejection_risk",
+    "trigger": "condition on the claim"
+   },
+   {
+    "id": "c6",
+    "number": "3.24",
+    "title": "In-Patient Care",
+    "type": "claim_condition",
+    "text": "In-Patient Care means treatment for which the insured person has to stay in a hospital for more than 24 hours for a covered event.",
+    "percent": null,
+    "amount_inr": null,
+    "duration_months": null,
+    "duration_days": 24,
+    "applies_to": "In-Patient Care",
+    "page": 3,
+    "bbox": null,
+    "region": [
+     0.08247053752469259,
+     0.27415801966932724,
+     0.9226426118403547,
+     0.29510086459521095
+    ],
+    "confidence": 0.286,
+    "exposure_inr": 0,
+    "formula": "a condition you must meet for the claim to be paid at all",
+    "assumptions": [],
+    "bucket": "rejection_risk",
+    "trigger": "condition on the claim"
+   },
+   {
+    "id": "c13",
+    "number": "Note 1",
+    "title": "Hospitalization minimum period",
+    "type": "claim_condition",
+    "text": "Expenses of Hospitalization for a minimum period of 24 consecutive hours only shall be admissible. However, the time limit shall not apply in respect of Day Care Treatment.",
+    "percent": null,
+    "amount_inr": null,
+    "duration_months": null,
+    "duration_days": 24,
+    "applies_to": "Hospitalization",
+    "page": 5,
+    "bbox": [
+     0.13610159242088288,
+     0.38851520324971495,
+     0.9145838206006852,
+     0.41314105843785637
+    ],
+    "region": [
+     0.09777857219512195,
+     0.38351520324971494,
+     0.922671001277968,
+     0.41814105843785637
+    ],
+    "confidence": 0.286,
+    "exposure_inr": 0,
+    "formula": "a condition you must meet for the claim to be paid at all",
+    "assumptions": [],
+    "bucket": "rejection_risk",
+    "trigger": "condition on the claim"
+   },
+   {
+    "id": "c14",
+    "number": "Note 2",
+    "title": "Pro-rated portion for exceeding limits",
+    "type": "pro_rata",
+    "text": "If the Insured Person is admitted in a room / ICU / ICCU at rates exceeding the aforesaid limits, then We shall be liable to pay only a pro-rated portion of the total Associated Medical Expenses (including surcharge or taxes thereon) as per the following formula: (eligible Room limit / Room Rent actually incurred) * total Associated Medical Expenses",
+    "percent": null,
+    "amount_inr": null,
+    "duration_months": null,
+    "duration_days": null,
+    "applies_to": "Associated Medical Expenses",
+    "page": 5,
+    "bbox": [
+     0.18003762668816767,
+     0.4158812237742303,
+     0.9146664652287844,
+     0.4677305681299886
+    ],
+    "region": [
+     0.11304684472082241,
+     0.4108812237742303,
+     0.9226032931546058,
+     0.4727305681299886
+    ],
+    "confidence": 0.286,
+    "exposure_inr": 0,
+    "formula": "amplifies the room rent cap: the insurer pro-rates the whole bill, not just the room charge",
+    "assumptions": [],
+    "bucket": "rejection_risk",
+    "trigger": "condition on the claim"
+   },
+   {
+    "id": "c16",
+    "number": "4.4",
+    "title": "Pre Hospitalization",
+    "type": "claim_condition",
+    "text": "The company shall indemnify pre-hospitalization medical expenses incurred, related to an admissible hospitalization requiring in patient care, for a fixed period of 30 days prior to the date of admissible hospitalization covered under the policy.",
+    "percent": null,
+    "amount_inr": null,
+    "duration_months": null,
+    "duration_days": 30,
+    "applies_to": "pre-hospitalization medical expenses",
+    "page": 5,
+    "bbox": [
+     0.09070751864543437,
+     0.6617715698403649,
+     0.914700732513606,
+     0.6999379039338655
+    ],
+    "region": [
+     0.08246758650675266,
+     0.6567715698403649,
+     0.9229406646522876,
+     0.7049379039338655
+    ],
+    "confidence": 0.9203,
+    "exposure_inr": 0,
+    "formula": "a condition you must meet for the claim to be paid at all",
+    "assumptions": [],
+    "bucket": "rejection_risk",
+    "trigger": "condition on the claim"
+   },
+   {
+    "id": "c17",
+    "number": "4.5",
+    "title": "Post Hospitalisation",
+    "type": "claim_condition",
+    "text": "The company shall indemnify post-hospitalization medical expenses incurred, related to an admissible hospitalization requiring in patient care, for a fixed period of 60 days from the date of discharge from the hospital, following an admissible hospitalization covered under the policy.",
+    "percent": null,
+    "amount_inr": null,
+    "duration_months": null,
+    "duration_days": 60,
+    "applies_to": "post-hospitalization medical expenses",
+    "page": 5,
+    "bbox": [
+     0.09070751864543437,
+     0.7300797226339795,
+     0.9143506014916346,
+     0.7682460567274801
+    ],
+    "region": [
+     0.08247108781697238,
+     0.7250797226339795,
+     0.9225870323200966,
+     0.7732460567274801
+    ],
+    "confidence": 0.9203,
+    "exposure_inr": 0,
+    "formula": "a condition you must meet for the claim to be paid at all",
+    "assumptions": [],
+    "bucket": "rejection_risk",
+    "trigger": "condition on the claim"
+   },
+   {
+    "id": "c19",
+    "number": "9.1.(i)",
+    "title": "Procedure for Cashless claims",
+    "type": "network_restriction",
+    "text": "Treatment may be taken in a network provider and is subject to pre authorization by the Company or its authorized TPA.",
+    "percent": null,
+    "amount_inr": null,
+    "duration_months": null,
+    "duration_days": null,
+    "applies_to": "Cashless claims",
+    "page": 6,
+    "bbox": [
+     0.15887925821406973,
+     0.21088549971493728,
+     0.90310199556541,
+     0.23551135490307867
+    ],
+    "region": [
+     0.11316248941745614,
+     0.20588549971493728,
+     0.9109231787945977,
+     0.24051135490307868
+    ],
+    "confidence": 0.286,
+    "exposure_inr": 0,
+    "formula": "a condition you must meet for the claim to be paid at all",
+    "assumptions": [],
+    "bucket": "rejection_risk",
+    "trigger": "cashless only in network"
+   },
+   {
+    "id": "c21",
+    "number": "9.2",
+    "title": "Procedure for reimbursement of claims",
+    "type": "claim_condition",
+    "text": "For reimbursement of claims the insured person may submit the necessary documents to TPA (if applicable)/ Company within the prescribed time limit as specified hereunder.",
+    "percent": null,
+    "amount_inr": null,
+    "duration_months": null,
+    "duration_days": null,
+    "applies_to": "reimbursement of claims",
+    "page": 6,
+    "bbox": [
+     0.12098367264664381,
+     0.40219821351197266,
+     0.9141139556541018,
+     0.426824068700114
+    ],
+    "region": [
+     0.11305236981656923,
+     0.39719821351197265,
+     0.9220452584841764,
+     0.431824068700114
+    ],
+    "confidence": 0.9203,
+    "exposure_inr": 0,
+    "formula": "a condition you must meet for the claim to be paid at all",
+    "assumptions": [],
+    "bucket": "rejection_risk",
+    "trigger": "condition on the claim"
+   },
+   {
+    "id": "c22",
+    "number": "9.2 (Table Row 1)",
+    "title": "Reimbursement of hospitalization, day care pre-hospitalization expenses",
+    "type": "claim_condition",
+    "text": "Within thirty days of date of discharge from Hospital",
+    "percent": null,
+    "amount_inr": null,
+    "duration_months": null,
+    "duration_days": 30,
+    "applies_to": "hospitalization, day care pre-hospitalization expenses",
+    "page": 6,
+    "bbox": [
+     0.5554491703285627,
+     0.45807050541619154,
+     0.8733465700463614,
+     0.48255382924743445
+    ],
+    "region": [
+     0.15356687697238458,
+     0.45307050541619154,
+     0.8804731016609553,
+     0.48755382924743446
+    ],
+    "confidence": 0.286,
+    "exposure_inr": 0,
+    "formula": "a condition you must meet for the claim to be paid at all",
+    "assumptions": [],
+    "bucket": "rejection_risk",
+    "trigger": "condition on the claim"
+   },
+   {
+    "id": "c23",
+    "number": "9.2 (Table Row 2)",
+    "title": "Reimbursement of post hospitalization expenses",
+    "type": "claim_condition",
+    "text": "Within fifteen days from completion of post hospitalization treatment",
+    "percent": null,
+    "amount_inr": null,
+    "duration_months": null,
+    "duration_days": 15,
+    "applies_to": "post hospitalization expenses",
+    "page": 6,
+    "bbox": [
+     0.5554491703285627,
+     0.4858641200114025,
+     0.8352500169320699,
+     0.5104899751995439
+    ],
+    "region": [
+     0.1539478425035275,
+     0.4808641200114025,
+     0.8419955830155208,
+     0.5154899751995439
+    ],
+    "confidence": 0.286,
+    "exposure_inr": 0,
+    "formula": "a condition you must meet for the claim to be paid at all",
+    "assumptions": [],
+    "bucket": "rejection_risk",
+    "trigger": "condition on the claim"
+   },
+   {
+    "id": "c24",
+    "number": "9.3.i",
+    "title": "Notification of Claim",
+    "type": "claim_condition",
+    "text": "Within 24hours from the date of emergency hospitalization required or before the Insured Person's discharge from Hospital, whichever is earlier.",
+    "percent": null,
+    "amount_inr": null,
+    "duration_months": null,
+    "duration_days": 24,
+    "applies_to": "emergency hospitalization notification",
+    "page": 6,
+    "bbox": null,
+    "region": [
+     0.1159836726466438,
+     0.5360475105473204,
+     0.32523476436202375,
+     0.5569903554732041
+    ],
+    "confidence": 0.286,
+    "exposure_inr": 0,
+    "formula": "a condition you must meet for the claim to be paid at all",
+    "assumptions": [],
+    "bucket": "rejection_risk",
+    "trigger": "condition on the claim"
+   },
+   {
+    "id": "c25",
+    "number": "9.3.ii",
+    "title": "Notification of Claim",
+    "type": "claim_condition",
+    "text": "At least 48 hours prior to admission in Hospital in case of a planned Hospitalization.",
+    "percent": null,
+    "amount_inr": null,
+    "duration_months": null,
+    "duration_days": 48,
+    "applies_to": "planned Hospitalization notification",
+    "page": 6,
+    "bbox": [
+     0.25784008586978424,
+     0.5957795515963512,
+     0.7939743329973794,
+     0.6067223965222349
+    ],
+    "region": [
+     0.13725920849425516,
+     0.5907795515963512,
+     0.8004764629429549,
+     0.6117223965222349
+    ],
+    "confidence": 0.286,
+    "exposure_inr": 0,
+    "formula": "a condition you must meet for the claim to be paid at all",
+    "assumptions": [],
+    "bucket": "rejection_risk",
+    "trigger": "condition on the claim"
+   },
+   {
+    "id": "c26",
+    "number": "9.4.xii",
+    "title": "Documents to be submitted",
+    "type": "claim_condition",
+    "text": "KYC (Identity proof with Address) of the proposer, where claim liability is above Rs 1 Lakh as per AML Guidelines.",
+    "percent": null,
+    "amount_inr": 100000,
+    "duration_months": null,
+    "duration_days": null,
+    "applies_to": "KYC submission",
+    "page": 6,
+    "bbox": [
+     0.17399045877847205,
+     0.8713282973204105,
+     0.9056211783914532,
+     0.895949401368301
+    ],
+    "region": [
+     0.13614274004031443,
+     0.8663282973204105,
+     0.9132397767909693,
+     0.900949401368301
+    ],
+    "confidence": 0.286,
+    "exposure_inr": 0,
+    "formula": "a condition you must meet for the claim to be paid at all",
+    "assumptions": [],
+    "bucket": "rejection_risk",
+    "trigger": "condition on the claim"
+   },
+   {
+    "id": "c28",
+    "number": "9.6.i.",
+    "title": "Claim Settlement",
+    "type": "claim_condition",
+    "text": "The Company shall settle or reject a claim, as the case may be, within 30 days from the date of receipt of last necessary document.",
+    "percent": null,
+    "amount_inr": null,
+    "duration_months": null,
+    "duration_days": 30,
+    "applies_to": "claim settlement or rejection",
+    "page": 7,
+    "bbox": [
+     0.1814486325337633,
+     0.5230885595781072,
+     0.9147349997984277,
+     0.54757188340935
+    ],
+    "region": [
+     0.11304615937512597,
+     0.5180885595781072,
+     0.9226725130699455,
+     0.55257188340935
+    ],
+    "confidence": 0.286,
+    "exposure_inr": 0,
+    "formula": "a condition you must meet for the claim to be paid at all",
+    "assumptions": [],
+    "bucket": "rejection_risk",
+    "trigger": "condition on the claim"
+   },
+   {
+    "id": "c30",
+    "number": "9.6.iii.",
+    "title": "Claim Settlement (Investigation)",
+    "type": "claim_condition",
+    "text": "However, where the circumstances of a claim warrant an investigation in the opinion of the Company, it shall initiate and complete such investigation at the earliest, in any case not later than 30 days from the date of receipt of last necessary document- ln such cases, the Company shall settle or reject the claim within 45 days from the date of receipt of last necessary document.",
+    "percent": null,
+    "amount_inr": null,
+    "duration_months": null,
+    "duration_days": 45,
+    "applies_to": "claims warranting investigation",
+    "page": 7,
+    "bbox": [
+     0.1814486325337633,
+     0.5913610795324972,
+     0.91458684418464,
+     0.6432104238882554
+    ],
+    "region": [
+     0.11304764093126385,
+     0.5863610795324972,
+     0.9225228759000199,
+     0.6482104238882554
+    ],
+    "confidence": 0.286,
+    "exposure_inr": 0,
+    "formula": "a condition you must meet for the claim to be paid at all",
+    "assumptions": [],
+    "bucket": "rejection_risk",
+    "trigger": "condition on the claim"
+   }
+  ],
+  "total_every_claim_inr": 141000,
+  "top_ids": [
+   "c11",
+   "c10",
+   "c2"
+  ]
+ },
+ "findings": [
+  {
+   "clause_id": "c4",
+   "why_it_costs": "This clause rejects claims made during the grace period because no premium was received, putting the full ₹5,00,000 at risk.",
+   "what_to_do": "Pay your premium before the due date to keep coverage active.",
+   "derived": false
+  },
+  {
+   "clause_id": "c9",
+   "why_it_costs": "A claim inside the waiting period pays nothing, so the whole ₹5,00,000 is at stake.",
+   "what_to_do": "Check the policy start date and the waiting period before planning treatment.",
+   "derived": true
+  },
+  {
+   "clause_id": "c11",
+   "why_it_costs": "This clause limits ICU expenses to 5% of sum insured or ₹10,000 per day, so you pay ₹56,000 when actual costs exceed the cap.",
+   "what_to_do": "Verify ICU eligibility and daily limits before admitting to a facility.",
+   "derived": false
+  },
+  {
+   "clause_id": "c10",
+   "why_it_costs": "This clause caps room rent, boarding and nursing at 2% of sum insured or ₹5,000 per day, leaving you to pay ₹42,000 for higher actual costs.",
+   "what_to_do": "Choose a hospital room within the ₹5,000 daily limit to avoid extra charges.",
+   "derived": false
+  },
+  {
+   "clause_id": "c2",
+   "why_it_costs": "This clause requires you to bear a specified percentage of admissible claims, which is ₹25,000 under this policy.",
+   "what_to_do": "Keep records of all medical bills to support your admissible claim amount.",
+   "derived": false
+  },
+  {
+   "clause_id": "c27",
+   "why_it_costs": "This clause requires you to pay 5% of every admissible claim out of pocket, which is ₹25,000 based on the sum insured.",
+   "what_to_do": "Review your policy terms to understand the 5% co-payment obligation.",
+   "derived": false
+  },
+  {
+   "clause_id": "c29",
+   "why_it_costs": "This clause imposes a penalty interest of 2% above bank rate for delayed claim payments, resulting in a ₹10,000 charge.",
+   "what_to_do": "Submit all required documents promptly to avoid interest charges on your claim.",
+   "derived": false
+  },
+  {
+   "clause_id": "c31",
+   "why_it_costs": "This clause adds penalty interest at 2% above bank rate if the company delays beyond 45 days, resulting in a ₹10,000 charge.",
+   "what_to_do": "Follow up with the insurer if your claim is not settled within 45 days.",
+   "derived": false
+  }
+ ],
+ "verdict_hi": "आपका स्वास्थ्य बीमा Arogya Sanjeevani के तहत आईसीयू खर्च की सीमा के अनुसार आपको अपनी जेब से ₹56,000 चुकाने पड़ सकते हैं। कमरे के किराए और नर्सिंग खर्च की सीमा के तहत आपको अपनी जेब से ₹42,000 देने होंगे। सह-भुगतान की शर्त के अनुसार आपको अपनी जेब से ₹25,000 देने पड़ सकते हैं। अनुग्रह अवधि की अलग शर्त पूरे दावे को सीधे तौर पर खारिज कर सकती है यदि प्रीमियम भुगतान में देरी हुई। दावा करने से पहले प्रतीक्षा अवधि और निरंतरता लाभ की स्थिति की जांच कर लें।",
+ "verdict_source": "model",
+ "contradictions": [],
+ "audio": "verdict.mp3"
+}

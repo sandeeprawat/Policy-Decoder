@@ -1,0 +1,23 @@
+{
+  "type": "object",
+  "properties": {
+    "document_type": {"type": "string", "enum": ["health_insurance", "loan", "other"], "description": "Kind of financial document"},
+    "insurer_or_lender": {"type": "string", "description": "Insurance company or lender name"},
+    "product_name": {"type": "string"},
+    "sum_insured_inr": {"type": "number", "description": "Sum insured in rupees if stated"},
+    "clauses": {"type": "array", "description": "Every clause that can cost the policyholder money", "items": {
+      "type": "object",
+      "properties": {
+        "clause_number": {"type": "string"},
+        "title": {"type": "string"},
+        "type": {"type": "string", "enum": ["waiting_period","sub_limit","room_rent_cap","co_pay","deductible","exclusion","pro_rata","claim_condition","network_restriction","premium_or_fee","penalty","other"]},
+        "verbatim_text": {"type": "string", "description": "Exact words from the document"},
+        "percent": {"type": "number"},
+        "amount_inr": {"type": "number"},
+        "duration_months": {"type": "number"},
+        "duration_days": {"type": "number"},
+        "applies_to": {"type": "string"}
+      }
+    }}
+  }
+}

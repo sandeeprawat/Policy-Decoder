@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Policy Decoder — the clauses that cost you money</title>
+<meta name="description" content="Upload a health insurance policy or loan agreement. Policy Decoder finds the clauses that cost you money, pins every one to its page, and reads you a Hindi verdict." />
+<link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-inner">
+    <div class="brand">
+      <span class="mark">§</span>
+      <span class="brand-text">Policy Decoder</span>
+    </div>
+    <div class="top-note">Document AI · Sarvam 105B · Bulbul v4 Flash</div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero" id="hero">
+    <h1>The clauses that cost you money, pinned to the page.</h1>
+    <p class="lede">
+      Upload a health insurance policy or a loan agreement. Policy Decoder pulls out every clause that can cost you
+      money — co-payment, sub-limits, room-rent caps, waiting periods, claim conditions — computes what each one can
+      cost in rupees, and reads you a thirty-second verdict in Hindi.
+    </p>
+    <div class="hero-actions">
+      <button class="btn primary" id="try-sample">Try the sample policy</button>
+      <label class="btn ghost" for="file-input">Upload your document</label>
+      <input id="file-input" type="file" accept="application/pdf" hidden />
+    </div>
+    <p class="fineprint">
+      The sample is the IRDAI-published Arogya Sanjeevani wording (eight pages of it), worked once and stored, so it
+      costs nothing to run. A live upload calls Sarvam Document AI, Sarvam 105B and Bulbul, and is limited to
+      10 pages per run because those calls are billed per page against the account's credit.
+    </p>
+  </section>
+
+  <section class="panel upload" id="upload-panel" hidden>
+    <div class="upload-row">
+      <div>
+        <label class="field-label" for="sum-insured">Sum insured, if your document does not state it (₹)</label>
+        <input class="field" id="sum-insured" type="number" min="10000" step="10000" value="500000" />
+      </div>
+      <div class="upload-meta" id="upload-meta">PDF, up to 10 pages, 6 MB.</div>
+    </div>
+    <div class="drop" id="drop">
+      <strong>Drop a PDF here</strong>
+      <span>or use the upload button above</span>
+    </div>
+  </section>
+
+  <section class="panel progress" id="progress" hidden>
+    <ol class="steps" id="steps">
+      <li data-step="upload">Reading the PDF</li>
+      <li data-step="extract">Extracting clauses with Document AI</li>
+      <li data-step="price">Pricing every clause in code</li>
+      <li data-step="findings">Writing the plain-English findings</li>
+      <li data-step="contradictions">Checking clauses against each other</li>
+      <li data-step="voice">Recording the Hindi verdict</li>
+    </ol>
+    <p class="progress-note" id="progress-note"></p>
+  </section>
+
+  <section class="error-panel" id="error" hidden>
+    <h3 id="error-title">Something went wrong</h3>
+    <p id="error-body"></p>
+    <button class="btn ghost" id="error-sample">Run the sample instead</button>
+  </section>
+
+  <section id="results" hidden>
+    <div class="summary" id="summary"></div>
+
+    <div class="layout">
+      <div class="col-main">
+        <article class="card verdict">
+          <div class="card-head">
+            <h2>Spoken verdict <span class="hi">हिंदी में</span></h2>
+            <span class="tag" id="verdict-source"></span>
+          </div>
+          <audio id="verdict-audio" controls preload="none"></audio>
+          <p class="verdict-text" id="verdict-text"></p>
+          <p class="verdict-note" id="verdict-note" hidden></p>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <h2>What will cost you money</h2>
+            <span class="muted" id="findings-count"></span>
+          </div>
+          <div id="findings" class="findings"></div>
+        </article>
+
+        <article class="card" id="contradictions-card" hidden>
+          <div class="card-head">
+            <h2>Clauses that disagree with each other</h2>
+            <span class="muted">second pass over the same clauses</span>
+          </div>
+          <div id="contradictions"></div>
+        </article>
+
+        <article class="card method">
+          <h2>How this was worked out</h2>
+          <ul>
+            <li>Document AI (Sarvam Vision) reads the pages and returns the clauses as structured fields, each with a page number, a bounding box and a confidence score.</li>
+            <li>Every clause shown here carries that page anchor. A clause whose annotation had no page number is dropped rather than shown without a source.</li>
+            <li>All rupee arithmetic happens in code, against your sum insured, with the formula printed on every card. The language model never calculates and never states a number the document or the code did not produce; a script that breaks that rule is rejected and replaced.</li>
+            <li>Sarvam 105B writes the plain-English findings and the Hindi script. Bulbul v4 Flash speaks it in a Hindi insurance voice.</li>
+          </ul>
+          <p class="muted" id="method-assumptions"></p>
+        </article>
+      </div>
+
+      <aside class="col-side">
+        <div class="viewer card">
+          <div class="viewer-head">
+            <span id="viewer-title">Document</span>
+            <span class="page-controls">
+              <button class="icon" id="page-prev" aria-label="Previous page">‹</button>
+              <span id="page-label">—</span>
+              <button class="icon" id="page-next" aria-label="Next page">›</button>
+            </span>
+          </div>
+          <div class="viewer-body" id="viewer-body">
+            <canvas id="pdf-canvas"></canvas>
+            <div class="highlight" id="highlight" hidden></div>
+          </div>
+          <p class="viewer-foot" id="viewer-foot"></p>
+        </div>
+        <div class="side-note card">
+          <h3>What this is not</h3>
+          <p>
+            Not legal or insurance advice, and not a substitute for the policy wording. The rupee figures are worked
+            examples under stated assumptions, so you can see the size of the problem, not a claim settlement.
+          </p>
+        </div>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Policy Decoder — built for the Sarvam Year-End Hackathon, Save More Money track.</span>
+  </div>
+</footer>
+
+<script type="module" src="/app.js"></script>
+</body>
+</html>

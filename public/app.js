@@ -1,0 +1,434 @@
+import * as pdfjsLib from 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.7.76/build/pdf.min.mjs';
+
+pdfjsLib.GlobalWorkerOptions.workerSrc =
+  'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.7.76/build/pdf.worker.min.mjs';
+
+const $ = (id) => document.getElementById(id);
+const inr = (v) =>
+  v === null || v === undefined || !Number.isFinite(v)
+    ? '—'
+    : '₹' + new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 }).format(Math.round(v));
+
+const state = {
+  pdfDoc: null,
+  pageNum: 1,
+  data: null, // { analysis, findings, verdict_hi, verdict_source, contradictions, audio, source }
+  selected: null,
+  audioUrl: null,
+};
+
+/* ---------- progress ---------- */
+
+const STEP_ORDER = ['upload', 'extract', 'price', 'findings', 'contradictions', 'voice'];
+
+function resetSteps() {
+  document.querySelectorAll('#steps li').forEach((li) => {
+    li.classList.remove('active', 'done', 'failed');
+  });
+  $('progress-note').textContent = '';
+}
+function step(name, status, note) {
+  const li = document.querySelector(`#steps li[data-step="${name}"]`);
+  if (!li) return;
+  li.classList.remove('active', 'done', 'failed');
+  if (status) li.classList.add(status);
+  if (note) $('progress-note').textContent = note;
+}
+function stepsDoneThrough(name) {
+  const idx = STEP_ORDER.indexOf(name);
+  STEP_ORDER.slice(0, idx + 1).forEach((s) => step(s, 'done'));
+}
+
+/* ---------- errors ---------- */
+
+function showError(title, body) {
+  $('error').hidden = false;
+  $('error-title').textContent = title;
+  $('error-body').textContent = body;
+  $('progress').hidden = true;
+}
+
+async function api(path, options) {
+  const res = await fetch(path, options);
+  const type = res.headers.get('content-type') || '';
+  if (!res.ok) {
+    let message = `Request failed (${res.status}).`;
+    if (type.includes('application/json')) {
+      const j = await res.json().catch(() => null);
+      if (j?.message) message = j.message;
+    }
+    const err = new Error(message);
+    err.status = res.status;
+    throw err;
+  }
+  if (type.includes('application/json')) return res.json();
+  return res;
+}
+
+/* ---------- pdf viewer ---------- */
+
+async function loadPdf(url) {
+  state.pdfDoc = await pdfjsLib.getDocument({ url, isEvalSupported: false }).promise;
+  state.pageNum = 1;
+  await renderPage(1);
+}
+
+async function renderPage(num) {
+  if (!state.pdfDoc) return;
+  const page = await state.pdfDoc.getPage(num);
+  const canvas = $('pdf-canvas');
+  const bodyWidth = $('viewer-body').clientWidth || 380;
+  const base = page.getViewport({ scale: 1 });
+  const scale = Math.min(2, bodyWidth / base.width);
+  const viewport = page.getViewport({ scale: scale * (window.devicePixelRatio || 1) });
+  canvas.width = viewport.width;
+  canvas.height = viewport.height;
+  canvas.style.width = `${viewport.width / (window.devicePixelRatio || 1)}px`;
+  await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+  $('page-label').textContent = `${num} / ${state.pdfDoc.numPages}`;
+  state.pageNum = num;
+  placeHighlight();
+}
+
+function placeHighlight() {
+  const hl = $('highlight');
+  const canvas = $('pdf-canvas');
+  const box = state.selected?.bbox || state.selected?.region;
+  if (!box || !state.selected || state.selected.page !== state.pageNum) {
+    hl.hidden = true;
+    return;
+  }
+  const w = canvas.clientWidth;
+  const h = canvas.clientHeight;
+  hl.hidden = false;
+  hl.style.left = `${canvas.offsetLeft + box[0] * w - 2}px`;
+  hl.style.top = `${canvas.offsetTop + box[1] * h - 2}px`;
+  hl.style.width = `${Math.max(6, (box[2] - box[0]) * w) + 4}px`;
+  hl.style.height = `${Math.max(6, (box[3] - box[1]) * h) + 4}px`;
+}
+
+async function focusClause(id) {
+  const clause = state.data?.analysis.clauses.find((c) => c.id === id);
+  if (!clause) return;
+  state.selected = clause;
+  document.querySelectorAll('.finding').forEach((n) => n.classList.toggle('selected', n.dataset.id === id));
+  if (clause.page !== state.pageNum) await renderPage(clause.page);
+  placeHighlight();
+  $('viewer-body').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+/* ---------- rendering ---------- */
+
+function renderAll(data) {
+  state.data = data;
+  $('hero').hidden = true;
+  $('upload-panel').hidden = true;
+  $('results').hidden = false;
+  $('error').hidden = true;
+  renderSummary();
+  renderVerdict();
+  renderFindings();
+  renderContradictions();
+  renderMethod();
+  if (data.audio) {
+    if (state.audioUrl && state.audioUrl.startsWith('blob:')) URL.revokeObjectURL(state.audioUrl);
+    state.audioUrl = data.audio;
+    $('verdict-audio').src = data.audio;
+  }
+  const first = data.analysis.clauses.find((c) => c.exposure_inr > 0) || data.analysis.clauses[0];
+  if (first) focusClause(first.id);
+}
+
+function renderSummary() {
+  const a = state.data.analysis;
+  const doc = a.document;
+  const kind = doc.type === 'loan' ? 'Loan agreement' : doc.type === 'health_insurance' ? 'Health insurance policy' : 'Document';
+  const who = doc.insurer_or_lender || 'Issuer not read from the document';
+  const product = doc.product_name ? ` · ${doc.product_name}` : '';
+  const sumSource = { document: 'from the document', supplied: 'entered by you', assumed: 'assumed, not stated in the document' }[
+    doc.sum_insured_source
+  ];
+  const dropped = a.clauses_dropped_no_anchor;
+  $('summary').innerHTML = `
+    <div>
+      <div class="doc-name">${escapeHtml(kind)}: ${escapeHtml(who)}${escapeHtml(product)}</div>
+      <div class="doc-sub">${a.pages_processed ? a.pages_processed + ' pages read' : ''}${
+    dropped ? ` · ${dropped} clause${dropped === 1 ? '' : 's'} dropped for having no page anchor` : ' · every clause anchored to a page'
+  }</div>
+    </div>
+    <div class="stat"><div class="k">Sum insured</div><div class="v">${escapeHtml(doc.sum_insured_display)}</div><div class="doc-sub">${sumSource}</div></div>
+    <div class="stat"><div class="k">Clauses priced</div><div class="v">${a.clauses_kept}</div></div>
+    <div class="stat"><div class="k">Worst case out of pocket</div><div class="v money">${inr(a.total_every_claim_inr)}</div></div>
+  `;
+}
+
+function renderVerdict() {
+  const d = state.data;
+  $('verdict-text').textContent = d.verdict_hi || '';
+  const tag = $('verdict-source');
+  tag.textContent = d.verdict_source === 'fallback' ? 'composed in code' : 'written by Sarvam 105B';
+  tag.className = `tag ${d.verdict_source === 'fallback' ? 'fallback' : 'model'}`;
+  const note = $('verdict-note');
+  if (d.verdict_note) {
+    note.hidden = false;
+    note.textContent = d.verdict_note;
+  } else {
+    note.hidden = true;
+  }
+}
+
+function renderFindings() {
+  const a = state.data.analysis;
+  const byId = new Map(a.clauses.map((c) => [c.id, c]));
+  const list = state.data.findings?.length ? state.data.findings : [];
+  const container = $('findings');
+  $('findings-count').textContent = `${a.clauses_kept} clauses carry a page anchor`;
+
+  const ordered = list
+    .map((f) => ({ f, c: byId.get(f.clause_id) }))
+    .filter((x) => x.c)
+    .sort((x, y) => y.c.exposure_inr - x.c.exposure_inr);
+
+  container.innerHTML = ordered
+    .map(({ f, c }, i) => {
+      const risk = c.bucket === 'rejection_risk';
+      const exposure = c.exposure_inr > 0 ? inr(c.exposure_inr) : '—';
+      const capLabel = c.exposure_inr > 0 ? (risk ? 'at stake' : 'you pay') : risk ? 'can void a claim' : 'no cap read';
+      return `
+      <div class="finding" data-id="${c.id}">
+        <div class="finding-top">
+          <div class="rank">${i + 1}</div>
+          <div>
+            <h3>${escapeHtml(c.title)}${c.number ? ` <span class="muted">· ${escapeHtml(c.number)}</span>` : ''}</h3>
+            <div class="chips">
+              <span class="chip type">${escapeHtml(c.type.replace(/_/g, ' '))}</span>
+              <span class="chip page" data-page="${c.page}">page ${c.page}</span>
+              ${risk ? `<span class="chip risk">${escapeHtml(c.trigger || 'rejection risk')}</span>` : ''}
+              ${c.confidence !== null && c.confidence !== undefined ? `<span class="chip conf">confidence ${c.confidence.toFixed(2)}</span>` : ''}
+              ${f.derived ? '<span class="chip conf">wording composed in code</span>' : ''}
+            </div>
+          </div>
+          <div class="exposure"><div class="amt">${exposure}</div><div class="cap">${capLabel}</div></div>
+        </div>
+        <p>${escapeHtml(f.why_it_costs)}</p>
+        <p class="todo"><b>Do this:</b> ${escapeHtml(f.what_to_do)}</p>
+        <div class="formula"><b>How the number is computed:</b> ${escapeHtml(c.formula)}</div>
+        ${c.assumptions?.length ? `<div class="assume">Assumptions: ${escapeHtml(c.assumptions.join('; '))}</div>` : ''}
+        <details>
+          <summary>Read the clause as printed</summary>
+          <blockquote>${escapeHtml(c.text)}</blockquote>
+        </details>
+      </div>`;
+    })
+    .join('');
+
+  container.querySelectorAll('.finding').forEach((node) => {
+    node.addEventListener('click', (ev) => {
+      const pageChip = ev.target.closest('.chip.page');
+      if (pageChip) {
+        ev.stopPropagation();
+        const id = node.dataset.id;
+        focusClause(id);
+        return;
+      }
+      if (ev.target.closest('details') || ev.target.closest('summary')) return;
+      focusClause(node.dataset.id);
+    });
+  });
+}
+
+function renderContradictions() {
+  const list = state.data.contradictions || [];
+  const card = $('contradictions-card');
+  if (!list.length) {
+    card.hidden = true;
+    return;
+  }
+  card.hidden = false;
+  $('contradictions').innerHTML = list
+    .map(
+      (x) => `
+    <div class="contradiction">
+      ${escapeHtml(x.issue)}
+      <div class="pages">page ${x.page_a ?? '?'} and page ${x.page_b ?? '?'}</div>
+    </div>`
+    )
+    .join('');
+}
+
+function renderMethod() {
+  const a = state.data.analysis;
+  const parts = [];
+  parts.push(
+    `The headline figure adds up each distinct limit once, as if every one of them bit on the same claim, so treat it as the size of the exposure rather than a settlement. ` +
+    `Worked examples assume a metro private hospital: room ${inr(8000)}/day for 4 days, ICU ${inr(18000)}/day for 2 days, ` +
+      'and associated medical costs at 2.5× the room rate. Sub-limits are priced against reference bills printed in the code.'
+  );
+  if (a.document.sum_insured_source !== 'document') {
+    parts.push(
+      `This document does not print a sum insured, so the figures use ${a.document.sum_insured_display} ` +
+        `(${a.document.sum_insured_source === 'supplied' ? 'the amount you entered' : 'a default'}).`
+    );
+  }
+  $('method-assumptions').textContent = parts.join(' ');
+  const src = state.data.source;
+  $('viewer-foot').textContent = src
+    ? `Sample: ${src.title}. ${src.pages_used}. Published by ${src.publisher}.`
+    : 'Your document. Click any finding to jump to its page.';
+  $('viewer-title').textContent = src ? 'Sample policy' : 'Your document';
+}
+
+/* ---------- flows ---------- */
+
+async function loadSample() {
+  $('error').hidden = true;
+  $('progress').hidden = true;
+  try {
+    const data = await fetch('/sample/sample.json').then((r) => {
+      if (!r.ok) throw new Error('The sample data did not load.');
+      return r.json();
+    });
+    data.verdict_source = data.verdict_source || 'model';
+    data.audio = `/${data.audio || 'sample/verdict.mp3'}`.replace('//', '/');
+    if (!data.audio.includes('sample/')) data.audio = '/sample/verdict.mp3';
+    await loadPdf('/sample/specimen.pdf');
+    renderAll(data);
+    stepsDoneThrough('voice');
+  } catch (err) {
+    showError('The sample did not load', err.message);
+  }
+}
+
+async function runLive(file) {
+  $('error').hidden = true;
+  $('results').hidden = true;
+  $('upload-panel').hidden = true;
+  $('progress').hidden = false;
+  resetSteps();
+  step('upload', 'active', 'Reading the PDF in your browser…');
+
+  try {
+    // Local page count and preview first, so the user sees the document immediately.
+    const buf = await file.arrayBuffer();
+    state.pdfDoc = await pdfjsLib.getDocument({ data: new Uint8Array(buf), isEvalSupported: false }).promise;
+    await renderPage(1);
+    const pages = state.pdfDoc.numPages;
+    $('upload-meta').textContent = `${file.name} · ${pages} pages · ${(file.size / 1048576).toFixed(1)} MB`;
+
+    const sum = Number($('sum-insured').value) || null;
+    const form = new FormData();
+    form.append('file', file);
+
+    step('upload', 'done');
+    step('extract', 'active', 'Document AI is reading the pages. This is the slow part, usually 10 to 60 seconds.');
+    const start = await api('/api/analyze', { method: 'POST', body: form });
+
+    // Poll until the job finishes.
+    let status = 'pending';
+    for (let i = 0; i < 90; i += 1) {
+      await new Promise((r) => setTimeout(r, 2500));
+      const s = await api(`/api/status?job=${encodeURIComponent(start.job_id)}`);
+      status = s.status;
+      if (s.done) break;
+    }
+    if (status !== 'completed' && status !== 'partially_completed') {
+      throw new Error(`Document AI finished with status "${status}". The document may be a scan it could not read.`);
+    }
+    step('extract', 'done');
+    step('price', 'active', 'Attaching a page anchor to every clause and computing the rupees in code.');
+    const analysis = await api(`/api/result?job=${encodeURIComponent(start.job_id)}${sum ? `&sum=${sum}` : ''}`);
+    step('price', 'done');
+
+    step('findings', 'active', 'Sarvam 105B is writing the plain-English findings and the Hindi script.');
+    const [verdict, contradictions] = await Promise.all([
+      api('/api/verdict', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(analysis),
+      }).catch((e) => ({ findings: [], verdict_hi: '', source: 'fallback', note: e.message })),
+      api('/api/contradictions', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(analysis),
+      }).catch(() => ({ contradictions: [] })),
+    ]);
+    step('findings', 'done');
+    step('contradictions', 'done', contradictions.note || '');
+
+    step('voice', 'active', 'Bulbul is recording the verdict.');
+    let audio = null;
+    try {
+      const res = await fetch('/api/voice', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ text: verdict.verdict_hi }),
+      });
+      if (res.ok) audio = URL.createObjectURL(await res.blob());
+    } catch {
+      /* the text still stands on its own */
+    }
+    step('voice', audio ? 'done' : 'failed', audio ? '' : 'The voice could not be generated; the script is shown as text.');
+
+    renderAll({
+      analysis,
+      findings: verdict.findings || [],
+      verdict_hi: verdict.verdict_hi || '',
+      verdict_source: verdict.source || 'fallback',
+      verdict_note: verdict.note || null,
+      contradictions: contradictions.contradictions || [],
+      audio,
+      source: null,
+    });
+  } catch (err) {
+    document.querySelectorAll('#steps li.active').forEach((li) => {
+      li.classList.remove('active');
+      li.classList.add('failed');
+    });
+    showError('That document could not be analysed', err.message);
+  }
+}
+
+/* ---------- wiring ---------- */
+
+function escapeHtml(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+$('try-sample').addEventListener('click', loadSample);
+$('error-sample').addEventListener('click', loadSample);
+$('file-input').addEventListener('change', (e) => {
+  const file = e.target.files?.[0];
+  if (file) runLive(file);
+});
+$('page-prev').addEventListener('click', () => state.pageNum > 1 && renderPage(state.pageNum - 1));
+$('page-next').addEventListener('click', () =>
+  state.pdfDoc && state.pageNum < state.pdfDoc.numPages ? renderPage(state.pageNum + 1) : null
+);
+window.addEventListener('resize', () => placeHighlight());
+
+const drop = $('drop');
+['dragenter', 'dragover'].forEach((evt) =>
+  drop.addEventListener(evt, (e) => {
+    e.preventDefault();
+    drop.classList.add('over');
+  })
+);
+['dragleave', 'drop'].forEach((evt) =>
+  drop.addEventListener(evt, (e) => {
+    e.preventDefault();
+    drop.classList.remove('over');
+  })
+);
+drop.addEventListener('drop', (e) => {
+  const file = e.dataTransfer?.files?.[0];
+  if (file) runLive(file);
+});
+
+// A live run shows the upload panel with the sum insured field.
+document.querySelector('label[for="file-input"]').addEventListener('click', () => {
+  $('upload-panel').hidden = false;
+});

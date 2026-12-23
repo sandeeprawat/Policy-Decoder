@@ -1,0 +1,147 @@
+# Policy Decoder
+
+Upload a health insurance policy or a loan agreement. Policy Decoder finds the clauses that cost you money,
+pins every one of them to its page, computes what each can cost in rupees, and reads you a thirty-second verdict
+in Hindi.
+
+Built for the Sarvam Year-End Hackathon, Save More Money track.
+
+Live: https://guileless-starship-60be50.netlify.app
+
+## What it does
+
+1. You upload a PDF, or open the worked sample (the IRDAI-published Arogya Sanjeevani wording, eight pages of it).
+2. Document AI (Sarvam Vision) reads the pages and returns every cost-bearing clause as structured fields.
+3. Each clause gets a page number, a bounding box and a confidence score from Sarvam's own annotations. A clause
+   with no page anchor is dropped, never displayed.
+4. Code prices each clause in rupees against the sum insured and prints the formula on the card.
+5. Sarvam 105B writes one plain-English line per clause and a Hindi verdict script.
+6. A second pass compares clauses against each other for contradictions.
+7. Bulbul v4 Flash speaks the verdict.
+
+Click any finding and the document jumps to that page with the clause highlighted.
+
+## Why the arithmetic is in code
+
+A policyholder's question is "what will this cost me", and a language model is the wrong instrument for that.
+Every rupee figure comes from `lib/money.mjs`:
+
+- co-payment: `percent × sum insured`
+- room rent cap: cap against an assumed metro room rate and stay length, with the associated-cost pro-rata
+- sub-limit: cap against a reference bill for that treatment, printed in `REFERENCE_COSTS`
+- deductible, fee, penalty: the stated amount
+- waiting period and exclusion: the whole sum insured is at stake, labelled as a rejection risk
+
+Every card shows the formula and every assumption behind it.
+
+The model is then constrained twice. It is given the computed figures and the set of numbers the document itself
+prints (`allowedNumbers`), and its output is rejected if it uses any other number, names an unknown clause, or
+repeats one. A rejected script is retried once and then replaced by a script composed in code
+(`fallbackVerdictHindi`), so the app never speaks a number nobody computed.
+
+## Stack
+
+- Sarvam Document AI, Extract, `basic` mode, `sarvam-vision-v1`
+- Sarvam 105B (`sarvam-105b`) on `/v2/chat/completions` with strict JSON-schema structured output
+- Bulbul v4 Flash (`bulbul:v4-flash`), Hindi voice `ritu_hi_insurance`
+- Netlify static hosting plus six functions, no build step, no database
+- pdf.js in the browser for the page view and the highlight overlay
+
+## Pipeline
+
+| Stage | Endpoint | What happens |
+| --- | --- | --- |
+| 1 | `POST /api/analyze` | Checks size, page count and budget, then starts the Document AI Extract job |
+| 2 | `GET /api/status?job=` | Polls the job; the browser drives this, so no request stays open |
+| 3 | `GET /api/result?job=&sum=` | Fetches the result, attaches page anchors, prices every clause in code |
+| 4 | `POST /api/verdict` | Sarvam 105B writes the findings and the Hindi script, then both are validated |
+| 5 | `POST /api/contradictions` | Second pass over the same clause table |
+| 6 | `POST /api/voice` | Bulbul speaks the script |
+
+Each stage is one short request, so nothing depends on a long-lived function.
+
+## Cost, and the limits that follow from it
+
+Document AI bills per page: Parse Rs 0.50, Extract Rs 1.00 in basic mode. Chat and speech add about Rs 1.50 a run.
+So a live run costs roughly Rs 1 per page plus Rs 1.50.
+
+Because that is billed to a real account, the app enforces:
+
+- `PAGE_CAP` (default 10) pages per document, with a message telling the user to upload the schedule and clause pages
+- one live run per visitor per `VISITOR_COOLDOWN_MIN` (default 360 minutes)
+- a global ceiling, `BUDGET_LIMIT_INR` (default 12), tracked in Netlify Blobs; past it live analysis pauses and the
+  worked sample takes over. Raise it after a top-up.
+
+The sample itself is pre-computed and stored under `public/sample`, so it costs nothing and always plays.
+
+## Run it locally
+
+```bash
+npm install
+cp .env.example .env          # add SARVAM_API_KEY
+node scripts/run-pipeline.mjs --pdf ../samples/arogya_specimen_excerpt.pdf --sum 500000
+```
+
+That runs the whole pipeline outside Netlify and rewrites the sample. To re-check wording or prompts without
+paying Document AI again, reuse the stored Extract result:
+
+```bash
+node scripts/run-pipeline.mjs --from-raw fixtures/raw/last_results.json --sum 500000
+node scripts/rebuild-sample.mjs
+```
+
+## Deploy
+
+The site is deployed by API, because Netlify's zip deploy publishes static files only. The working recipe:
+
+1. Build the site zip from `public/`, plus `netlify.toml`.
+2. `POST /sites/{site_id}/deploys` with `{files, functions}`, where each function entry carries `sha` and `runtime`.
+3. `PUT /deploys/{id}/files/{path}` for each file.
+4. Bundle each function with esbuild, zip it with its own `package.json` (`{"type":"module"}`), and
+   `PUT /deploys/{id}/functions/{name}?runtime=js&invocation_mode=stream` with the ZIP as the body.
+5. `POST /sites/{site_id}/deploys/{id}/restore` to publish.
+6. `/api/*` is routed to `/.netlify/functions/:splat` by a redirect in `netlify.toml`.
+
+Zip-deployed functions only get the classic `(event, context)` signature, so every function wraps its
+web-standard handler in the adapter at the bottom of the file.
+
+Environment variables on the site: `SARVAM_API_KEY`, `PAGE_CAP`, `BUDGET_LIMIT_INR`.
+
+## Verified versus rough
+
+Verified on the live deployment: upload, Document AI job, page-anchored clauses, code-computed rupees, findings,
+Hindi script, contradiction pass and speech, end to end in 22 seconds on a one-page document. The eight-page sample
+was produced by the same code and checked in a browser: 31 of 31 clauses anchored, highlight lands on the right
+clause, audio plays.
+
+Rough, and known:
+
+- The live path has only been proven on a one-page document. The ten-page path has not been run end to end.
+- Extraction sometimes attaches a percentage to the neighbouring clause (the day-care row picked up 50% on the
+  specimen). The verbatim clause text is always shown next to the finding so the reader can check.
+- Clause typing is imperfect: pre- and post-hospitalisation windows come back as `sub_limit` when they are really
+  coverage windows, so their exposure shows as zero.
+- Reference costs for sub-limits are stated assumptions, not quotes.
+- The Hindi script sometimes opens clumsily, and a rejected script falls back to a plainer code-composed one.
+- Audio duration shows as 0:00 until it is played.
+- Contradiction detection is deliberately conservative; it now drops pairs that talk about different subjects.
+
+## Layout
+
+```
+lib/sarvam.mjs        API client for Document AI, chat and speech
+lib/schema.mjs        the extraction schema and the model response schemas
+lib/normalize.mjs     annotations to page-anchored clauses
+lib/money.mjs         every rupee figure, and the formulas shown to the user
+lib/verdict.mjs       prompts, number guards, code-composed fallbacks
+lib/budget.mjs        page cap, visitor cooldown, global spend ceiling
+netlify/functions/    the six stages
+public/               the app, plus the worked sample and its audio
+scripts/              pipeline runner, sample rebuilder
+```
+
+## Sample source
+
+Arogya Sanjeevani, Niva Bupa Health Insurance Co. Ltd., the IRDAI standard wording, published by the Insurance
+Regulatory and Development Authority of India. The sample uses pages 1, 2, 3, 5, 6, 11, 12 and 15 of the 26-page
+document. No personal document is used anywhere in this project.
