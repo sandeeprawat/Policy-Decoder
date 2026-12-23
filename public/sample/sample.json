@@ -10,6 +10,11 @@
  "analysis": {
   "document": {
    "type": "health_insurance",
+   "type_source": "extractor",
+   "type_label": "Health insurance policy",
+   "exposure_label": "Worst case out of pocket",
+   "payer_label": "you pay",
+   "at_stake_label": "at stake",
    "insurer_or_lender": "Niva Bupa Health Insurance Company Limited",
    "product_name": "Arogya Sanjeevani",
    "sum_insured_inr": 500000,
@@ -941,11 +946,41 @@
    }
   ],
   "total_every_claim_inr": 141000,
+  "total_income_at_risk_inr": 0,
   "top_ids": [
    "c11",
    "c10",
    "c2"
-  ]
+  ],
+  "red_flags": [
+   {
+    "clause_id": "c8",
+    "page": 4,
+    "type": "sub_limit",
+    "label": "a sub-limit with no figure attached",
+    "exposure_inr": 0
+   }
+  ],
+  "red_flag_score": 20,
+  "checks_run": 15,
+  "taxonomy": [
+   "waiting_period",
+   "room_rent_cap",
+   "co_pay",
+   "sub_limit",
+   "deductible",
+   "exclusion",
+   "pro_rata",
+   "claim_condition",
+   "network_restriction",
+   "premium_or_fee"
+  ],
+  "context": {
+   "monthly_rent_inr": null,
+   "monthly_salary_inr": null,
+   "principal_inr": null,
+   "tenure_months": null
+  }
  },
  "findings": [
   {

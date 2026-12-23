@@ -22,9 +22,10 @@
   <section class="hero" id="hero">
     <h1>The clauses that cost you money, pinned to the page.</h1>
     <p class="lede">
-      Upload a health insurance policy or a loan agreement. Policy Decoder pulls out every clause that can cost you
-      money — co-payment, sub-limits, room-rent caps, waiting periods, claim conditions — computes what each one can
-      cost in rupees, and reads you a thirty-second verdict in Hindi.
+      Upload a rental agreement, a loan paper, a job offer or an insurance policy. Policy Decoder pulls out every
+      clause that can cost you money or tie your hands — deposit, notice period, lock-in, processing fee, bond,
+      non-compete, co-payment, sub-limits — prices each one in rupees, flags what is unusual for that kind of
+      document, and reads you a thirty-second verdict in Hindi.
     </p>
     <div class="hero-actions">
       <button class="btn primary" id="try-sample">Try the sample policy</button>
@@ -91,6 +92,14 @@
             <span class="muted" id="findings-count"></span>
           </div>
           <div id="findings" class="findings"></div>
+        </article>
+
+        <article class="card" id="flags-card" hidden>
+          <div class="card-head">
+            <h2>Unusual for this kind of document</h2>
+            <span class="muted" id="flags-score"></span>
+          </div>
+          <div id="flags"></div>
         </article>
 
         <article class="card" id="contradictions-card" hidden>

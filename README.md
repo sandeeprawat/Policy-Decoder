@@ -1,8 +1,8 @@
 # Policy Decoder
 
-Upload a health insurance policy or a loan agreement. Policy Decoder finds the clauses that cost you money,
-pins every one of them to its page, computes what each can cost in rupees, and reads you a thirty-second verdict
-in Hindi.
+Upload a rental agreement, a loan paper, a job offer or an insurance policy. Policy Decoder finds the clauses that
+cost you money or tie your hands, pins every one of them to its page, prices each in rupees, flags what is unusual
+for that kind of document, and reads you a thirty-second verdict in Hindi.
 
 Built for the Sarvam Year-End Hackathon, Save More Money track.
 
@@ -38,6 +38,29 @@ The model is then constrained twice. It is given the computed figures and the se
 prints (`allowedNumbers`), and its output is rejected if it uses any other number, names an unknown clause, or
 repeats one. A rejected script is retried once and then replaced by a script composed in code
 (`fallbackVerdictHindi`), so the app never speaks a number nobody computed.
+
+## Document types
+
+Four taxonomies, one pipeline. `lib/taxonomy.mjs` holds what each document type is judged on, what counts as normal,
+and the Hindi and English labels the UI uses.
+
+| Type | Judged on | Priced from |
+| --- | --- | --- |
+| Health insurance | waiting period, room rent cap, co-pay, sub-limit, exclusion, claim conditions | sum insured |
+| Loan | processing fee, prepayment penalty, penal interest, bundled insurance, collateral | loan amount and term |
+| Rental agreement | security deposit, notice period, lock-in, escalation, maintenance, entry rights, brokerage | monthly rent |
+| Job offer | bond or training cost, non-compete, notice period, probation, variable pay, clawback, IP | monthly pay |
+
+A keyword classifier over the extracted clauses cross-checks the type the extractor returned and takes over when it
+returns "other". `redFlags()` scores each clause type against a normal band (a deposit above two months, a non-compete
+above six months, a processing fee above 2%) and returns the flags with their pages plus a 0-100 score.
+
+Job offers split the total in two, because a non-compete is not cash you hand over: `total_every_claim_inr` is money
+you pay, `total_income_at_risk_inr` is pay you cannot count on. The Hindi verdict names the cash items first.
+
+`node scripts/test-taxonomy.mjs` runs all three new types through normalisation, pricing, red flags and the Hindi
+fallback on synthetic extract results, and asserts the insurance sample's exposure per clause has not changed. It
+makes no API calls.
 
 ## Stack
 

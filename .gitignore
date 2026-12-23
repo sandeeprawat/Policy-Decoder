@@ -4,3 +4,4 @@ node_modules
 .netlify
 .netlify_token
 fixtures/raw
+*.bundle

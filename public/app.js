@@ -128,6 +128,7 @@ function renderAll(data) {
   renderSummary();
   renderVerdict();
   renderFindings();
+  renderFlags();
   renderContradictions();
   renderMethod();
   if (data.audio) {
@@ -142,7 +143,7 @@ function renderAll(data) {
 function renderSummary() {
   const a = state.data.analysis;
   const doc = a.document;
-  const kind = doc.type === 'loan' ? 'Loan agreement' : doc.type === 'health_insurance' ? 'Health insurance policy' : 'Document';
+  const kind = doc.type_label || 'Document';
   const who = doc.insurer_or_lender || 'Issuer not read from the document';
   const product = doc.product_name ? ` · ${doc.product_name}` : '';
   const sumSource = { document: 'from the document', supplied: 'entered by you', assumed: 'assumed, not stated in the document' }[
@@ -158,7 +159,12 @@ function renderSummary() {
     </div>
     <div class="stat"><div class="k">Sum insured</div><div class="v">${escapeHtml(doc.sum_insured_display)}</div><div class="doc-sub">${sumSource}</div></div>
     <div class="stat"><div class="k">Clauses priced</div><div class="v">${a.clauses_kept}</div></div>
-    <div class="stat"><div class="k">Worst case out of pocket</div><div class="v money">${inr(a.total_every_claim_inr)}</div></div>
+    <div class="stat"><div class="k">${escapeHtml(doc.exposure_label || 'Worst case out of pocket')}</div><div class="v money">${inr(a.total_every_claim_inr)}</div></div>
+    ${
+      a.total_income_at_risk_inr > 0
+        ? `<div class="stat"><div class="k">Income at risk</div><div class="v">${inr(a.total_income_at_risk_inr)}</div></div>`
+        : ''
+    }
   `;
 }
 
@@ -193,7 +199,9 @@ function renderFindings() {
     .map(({ f, c }, i) => {
       const risk = c.bucket === 'rejection_risk';
       const exposure = c.exposure_inr > 0 ? inr(c.exposure_inr) : '—';
-      const capLabel = c.exposure_inr > 0 ? (risk ? 'at stake' : 'you pay') : risk ? 'can void a claim' : 'no cap read';
+      const atStake = state.data?.analysis?.document?.at_stake_label || 'at stake';
+      const payer = state.data?.analysis?.document?.payer_label || 'you pay';
+      const capLabel = c.exposure_inr > 0 ? (risk ? atStake : payer) : risk ? 'can void the deal' : 'no cap read';
       return `
       <div class="finding" data-id="${c.id}">
         <div class="finding-top">
@@ -237,6 +245,29 @@ function renderFindings() {
   });
 }
 
+function renderFlags() {
+  const a = state.data.analysis;
+  const flags = a.red_flags || [];
+  const card = $('flags-card');
+  if (!flags.length) {
+    card.hidden = true;
+    return;
+  }
+  card.hidden = false;
+  $('flags-score').textContent = `${flags.length} flagged · ${a.red_flag_score}/100 unusual for a ${escapeHtml(
+    (a.document.type_label || 'document').toLowerCase()
+  )}`;
+  $('flags').innerHTML = flags
+    .map(
+      (f) => `
+    <div class="contradiction">
+      ${escapeHtml(f.label)}
+      <div class="pages">page ${f.page ?? '?'}${f.exposure_inr ? ` · ${inr(f.exposure_inr)}` : ''}</div>
+    </div>`
+    )
+    .join('');
+}
+
 function renderContradictions() {
   const list = state.data.contradictions || [];
   const card = $('contradictions-card');
@@ -259,11 +290,26 @@ function renderContradictions() {
 function renderMethod() {
   const a = state.data.analysis;
   const parts = [];
+  const docType = a.document.type;
   parts.push(
-    `The headline figure adds up each distinct limit once, as if every one of them bit on the same claim, so treat it as the size of the exposure rather than a settlement. ` +
-    `Worked examples assume a metro private hospital: room ${inr(8000)}/day for 4 days, ICU ${inr(18000)}/day for 2 days, ` +
-      'and associated medical costs at 2.5× the room rate. Sub-limits are priced against reference bills printed in the code.'
+    'The headline figure adds up each distinct limit once, as if every one of them bit at the same time, so treat it as the size of the exposure rather than a settlement.'
   );
+  if (docType === 'health_insurance') {
+    parts.push(
+      `Worked examples assume a metro private hospital: room ${inr(8000)}/day for 4 days, ICU ${inr(18000)}/day for 2 days, ` +
+        'and associated medical costs at 2.5× the room rate. Sub-limits are priced against reference bills printed in the code.'
+    );
+  } else if (docType === 'rental_agreement') {
+    parts.push(
+      `Figures are worked from the monthly rent printed in the agreement, or ${inr(30000)} where it does not print one, and a two-year horizon.`
+    );
+  } else if (docType === 'job_offer') {
+    parts.push(
+      `Figures are worked from the monthly pay printed in the offer, or ${inr(100000)} where it does not print one.`
+    );
+  } else if (docType === 'loan') {
+    parts.push('Figures are worked from the loan amount printed in the agreement, with the stated rate applied over the stated term.');
+  }
   if (a.document.sum_insured_source !== 'document') {
     parts.push(
       `This document does not print a sum insured, so the figures use ${a.document.sum_insured_display} ` +
