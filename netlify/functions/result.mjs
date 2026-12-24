@@ -11,6 +11,8 @@ export async function run(req) {
   const url = new URL(req.url);
   const jobId = url.searchParams.get('job');
   if (!jobId) return fail(400, 'job', 'Missing job id.');
+  const docParam = url.searchParams.get('doc');
+  const docTypeOverride = ['health_insurance', 'loan', 'rental_agreement', 'job_offer'].includes(docParam) ? docParam : null;
   const sumParam = Number(url.searchParams.get('sum'));
   const sumInsuredInr = Number.isFinite(sumParam) && sumParam > 0 ? sumParam : null;
 
@@ -19,7 +21,7 @@ export async function run(req) {
     if (!raw || !raw.result) {
       return fail(502, 'empty_result', 'Document AI returned no extracted fields for this document.');
     }
-    const analysis = normalizeResult(raw, { sumInsuredInr });
+    const analysis = normalizeResult(raw, { sumInsuredInr, docTypeOverride });
     if (!analysis.clauses.length) {
       return fail(
         422,

@@ -29,6 +29,7 @@ const inr = (v) =>
 const state = {
   pdfDoc: null,
   pageNum: 1,
+  docType: '', // '' means detect it from the pages
   data: null, // { analysis, findings, verdict_hi, verdict_source, contradictions, audio, source }
   selected: null,
   audioUrl: null,
@@ -179,7 +180,7 @@ function renderSummary() {
   $('summary').innerHTML = `
     <div>
       <div class="doc-name">${escapeHtml(kind)}: ${escapeHtml(who)}${escapeHtml(product)}</div>
-      <div class="doc-sub">${a.pages_processed ? a.pages_processed + ' pages read' : ''}${
+      <div class="doc-sub">${a.document.type_source === 'user' ? 'type you picked · ' : ''}${a.pages_processed ? a.pages_processed + ' pages read' : ''}${
     dropped ? ` · ${dropped} clause${dropped === 1 ? '' : 's'} dropped for having no page anchor` : ' · every clause anchored to a page'
   }</div>
     </div>
@@ -414,7 +415,8 @@ async function runLive(file) {
     }
     step('extract', 'done');
     step('price', 'active', 'Attaching a page anchor to every clause and computing the rupees in code.');
-    const analysis = await api(`/api/result?job=${encodeURIComponent(start.job_id)}${sum ? `&sum=${sum}` : ''}`);
+    const docParam = state.docType ? `&doc=${encodeURIComponent(state.docType)}` : '';
+    const analysis = await api(`/api/result?job=${encodeURIComponent(start.job_id)}${sum ? `&sum=${sum}` : ''}${docParam}`);
     step('price', 'done');
 
     step('findings', 'active', 'Sarvam 105B is writing the plain-English findings and the Hindi script.');
@@ -510,3 +512,32 @@ drop.addEventListener('drop', (e) => {
 document.querySelector('label[for="file-input"]').addEventListener('click', () => {
   $('upload-panel').hidden = false;
 });
+
+
+/* ---------- document type and the real page limit ---------- */
+
+document.querySelectorAll('#doc-types .chip').forEach((chip) => {
+  chip.addEventListener('click', () => {
+    state.docType = chip.dataset.type || '';
+    document.querySelectorAll('#doc-types .chip').forEach((c) => {
+      c.setAttribute('aria-pressed', String(c === chip));
+    });
+  });
+});
+
+// The page copy states the limit this deployment actually enforces, taken from
+// the deployment itself rather than typed into the HTML.
+(async () => {
+  try {
+    const cfg = await api('/api/config');
+    if (!cfg || !cfg.max_pages) return;
+    const words = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+    const n = cfg.max_pages;
+    const copy = $('max-pages-copy');
+    if (copy) copy.textContent = words[n] || String(n);
+    const meta = $('upload-meta');
+    if (meta) meta.textContent = `PDF, up to ${n} page${n === 1 ? '' : 's'}, ${Math.round((cfg.max_bytes || 6291456) / 1048576)} MB.`;
+  } catch {
+    /* the static copy already states the conservative limit */
+  }
+})();

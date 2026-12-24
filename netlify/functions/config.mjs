@@ -1,0 +1,34 @@
+// The limits the page is allowed to promise. The visitor-facing copy is written
+// from this, so it cannot drift away from what the deployment actually does.
+
+import { MAX_PAGES, PAGE_CAP, BUDGET_LIMIT_INR, EXTRACT_INR_PER_PAGE, TAIL_INR, budgetState } from '../../lib/budget.mjs';
+import { json } from '../../lib/http.mjs';
+
+export async function run() {
+  const state = await budgetState();
+  return json({
+    max_pages: MAX_PAGES,
+    page_cap: PAGE_CAP,
+    budget_inr: BUDGET_LIMIT_INR,
+    inr_per_page: EXTRACT_INR_PER_PAGE,
+    tail_inr: TAIL_INR,
+    max_bytes: 6 * 1024 * 1024,
+    remaining_inr: state.remaining_inr,
+  });
+}
+
+// Classic Netlify entry point.
+function toRequest(event) {
+  const qs = event.rawQuery ? `?${event.rawQuery}` : '';
+  const headers = new Headers();
+  for (const [k, v] of Object.entries(event.headers || {})) headers.set(k, v);
+  return new Request(`https://policy-decoder.local${event.path || '/'}${qs}`, { method: event.httpMethod, headers });
+}
+
+export async function handler(event) {
+  const res = await run(toRequest(event));
+  const buf = Buffer.from(await res.arrayBuffer());
+  const headers = {};
+  res.headers.forEach((v, k) => { headers[k] = v; });
+  return { statusCode: res.status, headers, body: buf.toString('base64'), isBase64Encoded: true };
+}

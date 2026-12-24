@@ -5,7 +5,7 @@
 import { PDFDocument } from 'pdf-lib';
 import { startExtractJob } from '../../lib/sarvam.mjs';
 import { EXTRACT_SCHEMA } from '../../lib/schema.mjs';
-import { PAGE_CAP, canStartRun, recordRun, budgetState } from '../../lib/budget.mjs';
+import { MAX_PAGES, BUDGET_LIMIT_INR, EXTRACT_INR_PER_PAGE, TAIL_INR, canStartRun, recordRun } from '../../lib/budget.mjs';
 import { json, fail, visitorId, sarvamFailure } from '../../lib/http.mjs';
 
 
@@ -37,12 +37,13 @@ export async function run(req) {
     return fail(415, 'not_pdf', 'That does not read as a PDF. Export the policy as a PDF and try again.');
   }
   if (!pages) return fail(415, 'not_pdf', 'The PDF has no pages.');
-  if (pages > PAGE_CAP) {
+  if (pages > MAX_PAGES) {
     return fail(
       422,
       'too_many_pages',
-      `This document has ${pages} pages and Policy Decoder analyses up to ${PAGE_CAP} per run, because Document AI is ` +
-        'billed per page. Upload the schedule and the clauses you care about, usually the first ten pages.'
+      `This document has ${pages} pages. A live run here takes up to ${MAX_PAGES}, because Document AI is billed about ` +
+        `₹${EXTRACT_INR_PER_PAGE} a page against this deployment's ₹${BUDGET_LIMIT_INR} credit allowance, and the rest of ` +
+        `a run costs about ₹${TAIL_INR}. Send just the pages that matter, or run the worked sample, which is free.`
     );
   }
 

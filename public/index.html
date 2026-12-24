@@ -27,6 +27,15 @@
       non-compete, co-payment, sub-limits — prices each one in rupees, flags what is unusual for that kind of
       document, and reads you a thirty-second verdict in Hindi.
     </p>
+    <div class="doc-types" id="doc-types" role="group" aria-label="What kind of document is this?">
+      <span class="doc-types-label">What are you looking at?</span>
+      <button class="chip" type="button" data-type="" aria-pressed="true">Detect it for me</button>
+      <button class="chip" type="button" data-type="health_insurance" aria-pressed="false">Insurance policy</button>
+      <button class="chip" type="button" data-type="rental_agreement" aria-pressed="false">Rental agreement</button>
+      <button class="chip" type="button" data-type="loan" aria-pressed="false">Loan agreement</button>
+      <button class="chip" type="button" data-type="job_offer" aria-pressed="false">Job offer</button>
+      <span class="doc-types-hint" id="doc-types-hint">Pick one and it wins over the automatic read. Leave it on detect and the app works it out from the pages.</span>
+    </div>
     <div class="hero-actions">
       <button class="btn primary" id="try-sample">Try the sample policy</button>
       <label class="btn ghost" for="file-input">Upload your document</label>
@@ -34,8 +43,8 @@
     </div>
     <p class="fineprint">
       The sample is the IRDAI-published Arogya Sanjeevani wording (eight pages of it), worked once and stored, so it
-      costs nothing to run. A live upload calls Sarvam Document AI, Sarvam 105B and Bulbul, and is limited to
-      10 pages per run because those calls are billed per page against the account's credit.
+      costs nothing to run. A live upload calls Sarvam Document AI, Sarvam 105B and Bulbul, which are billed per page
+      against this deployment's credit, so a live run is capped at <span id="max-pages-copy">four</span> pages.
     </p>
   </section>
 
@@ -45,7 +54,7 @@
         <label class="field-label" for="sum-insured">Sum insured, if your document does not state it (₹)</label>
         <input class="field" id="sum-insured" type="number" min="10000" step="10000" value="500000" />
       </div>
-      <div class="upload-meta" id="upload-meta">PDF, up to 10 pages, 6 MB.</div>
+      <div class="upload-meta" id="upload-meta">PDF, up to 4 pages, 6 MB.</div>
     </div>
     <div class="drop" id="drop">
       <strong>Drop a PDF here</strong>
