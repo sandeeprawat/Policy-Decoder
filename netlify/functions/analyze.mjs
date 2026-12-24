@@ -62,7 +62,7 @@ export async function run(req) {
       language: 'en-IN',
       mode: 'basic',
     });
-    await recordRun({ estimateInr: gate.estimate_inr, visitor });
+    await recordRun({ pages, visitor });
     return json({ job_id: job.job_id, pages, estimate_inr: gate.estimate_inr });
   } catch (err) {
     return sarvamFailure(err);

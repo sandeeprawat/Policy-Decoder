@@ -531,10 +531,18 @@ document.querySelectorAll('#doc-types .chip').forEach((chip) => {
   try {
     const cfg = await api('/api/config');
     if (!cfg || !cfg.max_pages) return;
-    const words = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+    const words = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten',
+      'eleven', 'twelve'];
+    const word = (v) => (v <= 12 ? words[v] : String(v)) || String(v);
     const n = cfg.max_pages;
     const copy = $('max-pages-copy');
-    if (copy) copy.textContent = words[n] || String(n);
+    if (copy) copy.textContent = word(n);
+    const vl = $('visitor-limit-copy');
+    if (vl && cfg.visitor_limit) vl.textContent = word(cfg.visitor_limit);
+    const dr = $('daily-runs-copy');
+    if (dr && cfg.daily_runs) dr.textContent = word(cfg.daily_runs);
+    const db = $('daily-budget-copy');
+    if (db && cfg.budget_inr) db.textContent = word(cfg.budget_inr);
     const meta = $('upload-meta');
     if (meta) meta.textContent = `PDF, up to ${n} page${n === 1 ? '' : 's'}, ${Math.round((cfg.max_bytes || 6291456) / 1048576)} MB.`;
   } catch {

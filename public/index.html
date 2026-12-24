@@ -43,8 +43,11 @@
     </div>
     <p class="fineprint">
       The sample is the IRDAI-published Arogya Sanjeevani wording (eight pages of it), worked once and stored, so it
-      costs nothing to run. A live upload calls Sarvam Document AI, Sarvam 105B and Bulbul, which are billed per page
-      against this deployment's credit, so a live run is capped at <span id="max-pages-copy">four</span> pages.
+      costs nothing to run and always works. A live upload calls Sarvam Document AI, Sarvam 105B and Bulbul, which are
+      billed per page against this deployment's credit, so it is rationed: up to <span id="max-pages-copy">six</span>
+      pages a document, <span id="visitor-limit-copy">three</span> runs per visitor a day, and
+      <span id="daily-runs-copy">fifteen</span> runs or ₹<span id="daily-budget-copy">ninety</span> for the whole site
+      each day. Past any of those, the sample still runs in full.
     </p>
   </section>
 
@@ -54,7 +57,7 @@
         <label class="field-label" for="sum-insured">Sum insured, if your document does not state it (₹)</label>
         <input class="field" id="sum-insured" type="number" min="10000" step="10000" value="500000" />
       </div>
-      <div class="upload-meta" id="upload-meta">PDF, up to 4 pages, 6 MB.</div>
+      <div class="upload-meta" id="upload-meta">PDF, up to 6 pages, 6 MB.</div>
     </div>
     <div class="drop" id="drop">
       <strong>Drop a PDF here</strong>

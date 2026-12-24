@@ -1,11 +1,16 @@
 // The limits the page is allowed to promise. The visitor-facing copy is written
 // from this, so it cannot drift away from what the deployment actually does.
 
-import { MAX_PAGES, PAGE_CAP, BUDGET_LIMIT_INR, EXTRACT_INR_PER_PAGE, TAIL_INR, budgetState } from '../../lib/budget.mjs';
-import { json } from '../../lib/http.mjs';
+import {
+  MAX_PAGES, PAGE_CAP, BUDGET_LIMIT_INR, DAILY_RUNS, VISITOR_RUNS_PER_DAY,
+  EXTRACT_INR_PER_PAGE, TAIL_INR, budgetState, ledgerKind,
+} from '../../lib/budget.mjs';
+import { json, visitorId } from '../../lib/http.mjs';
 
-export async function run() {
-  const state = await budgetState();
+export async function run(req) {
+  const visitor = req ? visitorId(req) : null;
+  const state = await budgetState(visitor);
+  const ledger = await ledgerKind();
   return json({
     max_pages: MAX_PAGES,
     page_cap: PAGE_CAP,
@@ -14,6 +19,11 @@ export async function run() {
     tail_inr: TAIL_INR,
     max_bytes: 6 * 1024 * 1024,
     remaining_inr: state.remaining_inr,
+    daily_runs: DAILY_RUNS,
+    runs_left_today: state.runs_left_today,
+    visitor_limit: VISITOR_RUNS_PER_DAY,
+    visitor_runs_today: state.visitor_runs,
+    ledger,
   });
 }
 

@@ -116,6 +116,25 @@ node scripts/run-pipeline.mjs --from-raw fixtures/raw/last_results.json --sum 50
 node scripts/rebuild-sample.mjs
 ```
 
+## Spend limits
+
+A public link with a paid API behind it needs a cap that survives a serverless function forgetting everything
+between calls. The ledger lives in a private Vercel Blob store (`policy-decoder-limits`, Mumbai), never in process
+memory: each run writes one tiny marker blob whose name carries the page count, and the counts come from listing
+those names. No read-modify-write, so two simultaneous visitors cannot lose an increment.
+
+- 6 pages a document, from the page cap and the credit ceiling together.
+- 3 live runs per visitor a day, keyed on a hash of the connecting IP.
+- 15 live runs or ₹90 of estimated spend a day for the whole deployment, whichever comes first.
+- The worked sample is static files and is never behind any of these, so a visitor who is over the limit still sees
+  the full eight-page example, every clause anchored and the Hindi verdict recorded.
+- The page states these numbers, and it reads them from `/api/config` at load, so the copy cannot drift from the
+  deployment again.
+
+The limiter is checked before the first paid call, so a refusal costs nothing. The one thing it cannot do is stop
+two requests that arrive in the same instant from both passing the check; the overshoot is bounded by the daily
+ceiling and the per-run cost.
+
 ## Deploy
 
 The site is deployed by API, because Netlify's zip deploy publishes static files only. The working recipe:
