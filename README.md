@@ -116,6 +116,14 @@ node scripts/run-pipeline.mjs --from-raw fixtures/raw/last_results.json --sum 50
 node scripts/rebuild-sample.mjs
 ```
 
+## Password on the deployment
+
+The Vercel deployment sits behind HTTP basic auth: `middleware.js` answers every request that is not authenticated
+with a 401 before the filesystem or any function sees it, so nothing runs and nothing is spent without the password.
+The username and password are the `SITE_USER` and `SITE_PASSWORD` environment variables on the project; if either is
+missing the gate stays open rather than breaking the site. The spend caps below still apply inside it, so the
+password decides who gets in and the caps decide how much they can spend.
+
 ## Spend limits
 
 A public link with a paid API behind it needs a cap that survives a serverless function forgetting everything
