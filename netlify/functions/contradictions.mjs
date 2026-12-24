@@ -8,7 +8,7 @@ import { contradictionMessages, keepKnownContradictions } from '../../lib/verdic
 import { json, fail, sarvamFailure } from '../../lib/http.mjs';
 
 
-async function run(req) {
+export async function run(req) {
   if (req.method !== 'POST') return fail(405, 'method', 'POST the analysis to this endpoint.');
   let analysis;
   try {

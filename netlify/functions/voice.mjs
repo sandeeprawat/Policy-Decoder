@@ -4,7 +4,7 @@ import { speak } from '../../lib/sarvam.mjs';
 import { fail, sarvamFailure } from '../../lib/http.mjs';
 
 
-async function run(req) {
+export async function run(req) {
   if (req.method !== 'POST') return fail(405, 'method', 'POST the script to this endpoint.');
   let body;
   try {

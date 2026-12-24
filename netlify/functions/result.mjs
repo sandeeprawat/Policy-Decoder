@@ -7,7 +7,7 @@ import { normalizeResult } from '../../lib/normalize.mjs';
 import { json, fail, sarvamFailure } from '../../lib/http.mjs';
 
 
-async function run(req) {
+export async function run(req) {
   const url = new URL(req.url);
   const jobId = url.searchParams.get('job');
   if (!jobId) return fail(400, 'job', 'Missing job id.');

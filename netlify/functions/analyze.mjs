@@ -11,7 +11,7 @@ import { json, fail, visitorId, sarvamFailure } from '../../lib/http.mjs';
 
 const MAX_BYTES = 6 * 1024 * 1024;
 
-async function run(req) {
+export async function run(req) {
   if (req.method !== 'POST') return fail(405, 'method', 'POST a PDF to this endpoint.');
 
   let form;

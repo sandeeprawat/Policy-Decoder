@@ -1,12 +1,15 @@
 # Policy Decoder
 
+**Live app: https://policy-decoder-psi.vercel.app**
+
 Upload a rental agreement, a loan paper, a job offer or an insurance policy. Policy Decoder finds the clauses that
 cost you money or tie your hands, pins every one of them to its page, prices each in rupees, flags what is unusual
 for that kind of document, and reads you a thirty-second verdict in Hindi.
 
 Built for the Sarvam Year-End Hackathon, Save More Money track.
 
-Live: https://guileless-starship-60be50.netlify.app
+Live: https://policy-decoder-psi.vercel.app (Vercel, current)
+Earlier deployment, now frozen: https://guileless-starship-60be50.netlify.app (Netlify, refuses new deploys until its credits reset)
 
 ## What it does
 
@@ -129,6 +132,20 @@ Zip-deployed functions only get the classic `(event, context)` signature, so eve
 web-standard handler in the adapter at the bottom of the file.
 
 Environment variables on the site: `SARVAM_API_KEY`, `PAGE_CAP`, `BUDGET_LIMIT_INR`.
+
+### On Vercel
+
+The same code also runs on Vercel, which is where the current deployment lives. Nothing in the stages changed;
+three small pieces make the host swap:
+
+- `api/<stage>.mjs` for each stage, each a three-line route file that imports the shared `run()` from the
+  Netlify function module, so both hosts execute identical logic rather than a copy.
+- `lib/vercel-adapter.mjs` translates Vercel's Node `(req, res)` call into the web-standard `Request`/`Response`
+  the stages are written against, and passes the raw body through untouched so multipart uploads survive.
+- `vercel.json` serves `public/` as the static output and gives each function 60 seconds.
+
+`scripts/deploy-vercel.py` (in the workspace, not the repo) uploads the tracked files through the Vercel API,
+creates the project, sets the same three environment variables and starts a production deployment.
 
 ## Verified versus rough
 
