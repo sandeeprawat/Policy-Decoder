@@ -1,0 +1,602 @@
+{
+ "generated_at": "2026-12-24T19:34:24.010Z",
+ "source": {
+  "name": "rent_indiafilings.pdf",
+  "language": "hi-IN",
+  "pages": 5
+ },
+ "analysis": {
+  "document": {
+   "type": "rental_agreement",
+   "type_source": "extractor",
+   "type_label": "Rental agreement",
+   "exposure_label": "Money at risk",
+   "payer_label": "you pay",
+   "at_stake_label": "at stake",
+   "insurer_or_lender": null,
+   "monthly_rent_inr": null,
+   "principal_inr": null,
+   "tenure_months": null,
+   "product_name": null,
+   "sum_insured_inr": 500000,
+   "sum_insured_source": "assumed",
+   "sum_insured_display": "₹5,00,000"
+  },
+  "pages_processed": 5,
+  "clauses_total": 14,
+  "clauses_kept": 14,
+  "clauses_dropped_no_anchor": 0,
+  "clauses": [
+   {
+    "id": "c3",
+    "number": "3.",
+    "title": "Termination Notice",
+    "type": "notice_period",
+    "text": "That the Lessee will have the option to terminate this lease by giving [one month`s notice] in writing to the Lessor.",
+    "percent": null,
+    "amount_inr": null,
+    "duration_months": 1,
+    "duration_days": null,
+    "applies_to": "lease termination",
+    "page": 2,
+    "bbox": [
+     0.15121951219512192,
+     0.41412723289623715,
+     0.879133911308204,
+     0.4534801405359179
+    ],
+    "region": [
+     0.1134021702600282,
+     0.40912723289623715,
+     0.8867154136948195,
+     0.4584801405359179
+    ],
+    "confidence": 0.286,
+    "exposure_inr": 100000,
+    "formula": "1 months of salary payable if the agreement ends early: ₹1,00,000",
+    "assumptions": [
+     "salary taken as ₹1,00,000 a month"
+    ],
+    "bucket": "every_claim",
+    "trigger": null,
+    "what_to_do": "Check that the notice applies to both sides equally, and how it is served."
+   },
+   {
+    "id": "c2",
+    "number": "2.",
+    "title": "Lease Term",
+    "type": "lock_in",
+    "text": "That the lease hereby granted shall, unless cancelled earlier under any provision of this Agreement, remain in force for a period of [Lease Term].",
+    "percent": null,
+    "amount_inr": null,
+    "duration_months": null,
+    "duration_days": null,
+    "applies_to": "lease",
+    "page": 2,
+    "bbox": [
+     0.15121951219512192,
+     0.3640987266248575,
+     0.8787341261842367,
+     0.4034516342645382
+    ],
+    "region": [
+     0.11340616811126789,
+     0.3590987266248575,
+     0.8863116307196127,
+     0.4084516342645382
+    ],
+    "confidence": 0.9108,
+    "exposure_inr": 0,
+    "formula": "Notice or lock-in stated without a duration.",
+    "assumptions": [],
+    "bucket": "every_claim",
+    "trigger": null,
+    "what_to_do": "Work out what leaving early would cost before you sign, and ask for a shorter lock-in or a buy-out clause."
+   },
+   {
+    "id": "c5",
+    "number": "6.",
+    "title": "Lessor Maintenance",
+    "type": "maintenance_charge",
+    "text": "That the Lessor shall, before handing over the said premises, ensure the working of sanitary, electrical and water supply connections and other fittings pertaining to the said premises. It is agreed that it shall be the responsibility of the Lessor for their return in the working condition at the time of re-possession of the said premises (reasonable wear and tear and loss or damage by fire, flood, rains, accident, irresistible force or act of God excepted).",
+    "percent": null,
+    "amount_inr": null,
+    "duration_months": null,
+    "duration_days": null,
+    "applies_to": "sanitary, electrical and water supply connections",
+    "page": 2,
+    "bbox": [
+     0.15121951219512192,
+     0.5646641011972634,
+     0.8792750118927634,
+     0.704216552736602
+    ],
+    "region": [
+     0.11340075925418261,
+     0.5596641011972634,
+     0.8868579252852246,
+     0.709216552736602
+    ],
+    "confidence": 0.286,
+    "exposure_inr": 0,
+    "formula": "Maintenance passed to you with no figure or cap.",
+    "assumptions": [],
+    "bucket": "every_claim",
+    "trigger": null,
+    "what_to_do": "Get the cap in writing, or make it the landlord's cost above a stated amount."
+   },
+   {
+    "id": "c7",
+    "number": "8.",
+    "title": "Lessee Maintenance",
+    "type": "maintenance_charge",
+    "text": "That the day to day repair jobs such as fuse blow out, replacement of light bulbs/tubes, leakage of water taps, maintenance of the water pump and other minor repairs, etc., shall be effected by the Lessee at its own cost, and any major repairs, either structural or to the electrical or water connection, plumbing leaks, water out the repairs on receiving notice from the Lessee, the Lessee shall undertake the necessary repairs and the Lessor will be liable to immediately reimburse costs incurred by the Lessee.",
+    "percent": null,
+    "amount_inr": null,
+    "duration_months": null,
+    "duration_days": null,
+    "applies_to": "day to day repair jobs",
+    "page": 2,
+    "bbox": [
+     0.15121951219512192,
+     0.8152698594640821,
+     0.87867365450514,
+     0.9047890535917902
+    ],
+    "region": [
+     0.11340677282805885,
+     0.8102698594640821,
+     0.886250554323725,
+     0.9097890535917902
+    ],
+    "confidence": 0.286,
+    "exposure_inr": 0,
+    "formula": "Maintenance passed to you with no figure or cap.",
+    "assumptions": [],
+    "bucket": "every_claim",
+    "trigger": null,
+    "what_to_do": "Get the cap in writing, or make it the landlord's cost above a stated amount."
+   },
+   {
+    "id": "c9",
+    "number": "11.",
+    "title": "Monthly Rent",
+    "type": "premium_or_fee",
+    "text": "That in consideration of use of the said premises the Lessee agrees that he shall pay to the Lessor during the period of this agreement, a monthly rent at the rate of [Monthly Rental in Number & Words]. The amount will be paid in advance on or before the date of [1st day] of every English calendar month.",
+    "percent": null,
+    "amount_inr": null,
+    "duration_months": null,
+    "duration_days": null,
+    "applies_to": "monthly rent",
+    "page": 3,
+    "bbox": [
+     0.15121951219512192,
+     0.3635286011972634,
+     0.8794463483168715,
+     0.45305254646522236
+    ],
+    "region": [
+     0.11339904588994153,
+     0.3585286011972634,
+     0.8870309750735738,
+     0.45805254646522237
+    ],
+    "confidence": 0.9668,
+    "exposure_inr": 0,
+    "formula": "₹0 charged to you under this clause",
+    "assumptions": [],
+    "bucket": "every_claim",
+    "trigger": null,
+    "what_to_do": null
+   },
+   {
+    "id": "c11",
+    "number": "13.",
+    "title": "Utility Bills",
+    "type": "maintenance_charge",
+    "text": "That in addition to the compensation mentioned above, the Lessee shall pay the actual electricity, shared maintenance, water bills for the period of the agreement directly to the authorities concerned. The relevant `start date` meter readings are [Starting Meter Reading].",
+    "percent": null,
+    "amount_inr": null,
+    "duration_months": null,
+    "duration_days": null,
+    "applies_to": "electricity, shared maintenance, water bills",
+    "page": 3,
+    "bbox": [
+     0.15121951219512192,
+     0.7646355949258837,
+     0.8791238326950209,
+     0.8541951730330672
+    ],
+    "region": [
+     0.11340227104616003,
+     0.7596355949258837,
+     0.8867052342955047,
+     0.8591951730330672
+    ],
+    "confidence": 0.286,
+    "exposure_inr": 0,
+    "formula": "Maintenance passed to you with no figure or cap.",
+    "assumptions": [],
+    "bucket": "every_claim",
+    "trigger": null,
+    "what_to_do": "Get the cap in writing, or make it the landlord's cost above a stated amount."
+   },
+   {
+    "id": "c12",
+    "number": "14.",
+    "title": "Rental Deposit",
+    "type": "security_deposit",
+    "text": "That the Lessee has paid to the Lessor a sum of [Rental Deposit in Number and Words] as deposit, free of interest, which the Lessor does accept and acknowledge.",
+    "percent": null,
+    "amount_inr": null,
+    "duration_months": null,
+    "duration_days": null,
+    "applies_to": "deposit",
+    "page": 3,
+    "bbox": [
+     0.15121951219512192,
+     0.8648707716647663,
+     0.8790935968554725,
+     0.9042189281641961
+    ],
+    "region": [
+     0.11340257340455552,
+     0.8598707716647663,
+     0.8866746960975608,
+     0.9092189281641961
+    ],
+    "confidence": 0.9553,
+    "exposure_inr": 0,
+    "formula": "Deposit mentioned without a figure.",
+    "assumptions": [],
+    "bucket": "every_claim",
+    "trigger": null,
+    "what_to_do": "Ask for the refund conditions in writing: what counts as damage, how many days after you leave it is paid, and who decides."
+   },
+   {
+    "id": "c13",
+    "number": "14.",
+    "title": "Security Deposit",
+    "type": "security_deposit",
+    "text": "This deposit is for the due performance and observance of the terms and conditions of this Agreement. The deposit shall be returned to the Lessee simultaneously with the Lessee vacating the said premises. In the event of failure on the part of the Lessor to refund the said deposit amount to the Lessee as aforesaid, the Lessee shall be entitled to continue to use and occupy the said premises without payment of any rent until the Lessor refunds the said amount (without prejudice to the Lessee`s rights and remedies in law to recover the deposit).",
+    "percent": null,
+    "amount_inr": null,
+    "duration_months": null,
+    "duration_days": null,
+    "applies_to": "security deposit",
+    "page": 4,
+    "bbox": [
+     0.15121951219512192,
+     0.08781356898517674,
+     0.8792548546663976,
+     0.25247529446978334
+    ],
+    "region": [
+     0.14393915877040916,
+     0.08281356898517674,
+     0.8865352080911104,
+     0.25747529446978334
+    ],
+    "confidence": 0.286,
+    "exposure_inr": 0,
+    "formula": "Deposit mentioned without a figure.",
+    "assumptions": [],
+    "bucket": "every_claim",
+    "trigger": null,
+    "what_to_do": "Ask for the refund conditions in writing: what counts as damage, how many days after you leave it is paid, and who decides."
+   },
+   {
+    "id": "c14",
+    "number": "15.",
+    "title": "Taxes and Levies",
+    "type": "other",
+    "text": "15. That the Lessor shall be responsible for the payment of all taxes and levies pertaining to the said premises including but not limited to House Tax, Property Tax, other cesses, if any, and any other statutory taxes, levied by the Government or Governmental Departments. During the term of this Agreement, the Lessor shall comply with all rules, regulations and requirements of any statutory authority, local, state and central government and governmental departments in relation to the said premises.",
+    "percent": null,
+    "amount_inr": null,
+    "duration_months": null,
+    "duration_days": null,
+    "applies_to": "taxes and levies",
+    "page": 4,
+    "bbox": null,
+    "region": [
+     0.11340055768191895,
+     0.2582934244583808,
+     0.8868782840838539,
+     0.28256081328392246
+    ],
+    "confidence": 0.286,
+    "exposure_inr": 0,
+    "formula": "flagged by the extractor; no rupee effect could be computed",
+    "assumptions": [],
+    "bucket": "every_claim",
+    "trigger": null,
+    "what_to_do": null
+   },
+   {
+    "id": "c1",
+    "number": "1.",
+    "title": "Entry Rights",
+    "type": "entry_rights",
+    "text": "That the Lessor hereby grant to the Lessee, the right to enter into and use and remain in the said premises along with the existing fixtures and fittings listed in Annexure 1 to this Agreement and that the Lessee shall be entitled to peacefully possess, and enjoy possession of the said premises, and the other rights herein.",
+    "percent": null,
+    "amount_inr": null,
+    "duration_months": null,
+    "duration_days": null,
+    "applies_to": "premises",
+    "page": 2,
+    "bbox": [
+     0.15121951219512192,
+     0.26386354988597494,
+     0.8787542834106026,
+     0.35328059663625994
+    ],
+    "region": [
+     0.11340596653900423,
+     0.25886354988597493,
+     0.8863319895182422,
+     0.35828059663625994
+    ],
+    "confidence": 0.286,
+    "exposure_inr": 0,
+    "formula": "the landlord can enter the premises",
+    "assumptions": [],
+    "bucket": "rejection_risk",
+    "trigger": "the landlord can enter the premises",
+    "what_to_do": null
+   },
+   {
+    "id": "c4",
+    "number": "4.",
+    "title": "Sub-lease restriction",
+    "type": "sublet",
+    "text": "That the Lessee shall have no right to create any sub-lease or assign or transfer in any manner the lease or give to any one the possession of the said premises or any part thereof.",
+    "percent": null,
+    "amount_inr": null,
+    "duration_months": null,
+    "duration_days": null,
+    "applies_to": "lease",
+    "page": 2,
+    "bbox": [
+     0.15121951219512192,
+     0.4642982705245154,
+     0.8791540685345695,
+     0.5287366969783353
+    ],
+    "region": [
+     0.11340196868776455,
+     0.4592982705245154,
+     0.8867357724934487,
+     0.5337366969783353
+    ],
+    "confidence": 0.286,
+    "exposure_inr": 0,
+    "formula": "subletting is restricted",
+    "assumptions": [],
+    "bucket": "rejection_risk",
+    "trigger": "subletting is restricted",
+    "what_to_do": null
+   },
+   {
+    "id": "c6",
+    "number": "7.",
+    "title": "Alterations",
+    "type": "restoration",
+    "text": "That the Lessee is not authorized to make any alteration in the construction of the said premises. The Lessee may however install and remove his own fittings and fixtures, provided this is done without causing any excessive damage or loss to the said premises.",
+    "percent": null,
+    "amount_inr": null,
+    "duration_months": null,
+    "duration_days": null,
+    "applies_to": "construction of premises",
+    "page": 2,
+    "bbox": [
+     0.15121951219512192,
+     0.7150346827251995,
+     0.8789592150776053,
+     0.8044517294754846
+    ],
+    "region": [
+     0.1134039172223342,
+     0.7100346827251995,
+     0.886538970501915,
+     0.8094517294754846
+    ],
+    "confidence": 0.9519,
+    "exposure_inr": 0,
+    "formula": "you must restore the property at your own cost",
+    "assumptions": [],
+    "bucket": "rejection_risk",
+    "trigger": "you must restore the property at your own cost",
+    "what_to_do": null
+   },
+   {
+    "id": "c8",
+    "number": "9.",
+    "title": "Right to enter for inspection",
+    "type": "entry_rights",
+    "text": "That the Lessor or its duly authorized agent shall have the right to enter into or upon the said premises or any part thereof at a mutually arranged convenient time for the purpose of inspection.",
+    "percent": null,
+    "amount_inr": null,
+    "duration_months": null,
+    "duration_days": null,
+    "applies_to": "premises",
+    "page": 3,
+    "bbox": [
+     0.15121951219512192,
+     0.1880368680159635,
+     0.8791439899213866,
+     0.25247529446978334
+    ],
+    "region": [
+     0.11340206947389637,
+     0.1830368680159635,
+     0.8867255930941341,
+     0.25747529446978334
+    ],
+    "confidence": 0.286,
+    "exposure_inr": 0,
+    "formula": "the landlord can enter the premises",
+    "assumptions": [],
+    "bucket": "rejection_risk",
+    "trigger": "the landlord can enter the premises",
+    "what_to_do": null
+   },
+   {
+    "id": "c10",
+    "number": "12.",
+    "title": "Default in payment of rent",
+    "type": "termination",
+    "text": "It is hereby agreed that if default is made by the lessee in payment of the rent for a period of three months, or in observance and performance of any of the covenants and stipulations hereby contained and on the part to be observed and performed by the lessee, then on such default, the lessor shall be entitled in addition to or in the alternative to any other remedy that may be available to him at this discretion, to terminate the lease and eject the lessee from the said premises; and to take possession thereof as full and absolute owner thereof, provided that a notice in writing shall be given by the lessor to the lessee of his intention to terminate the lease and to take possession of the said premises. If the arrears of rent are paid or the lessee comply with or carry out the covenants and conditions or stipulations, within fifteen days from the service of such notice, then the lessor shall not be entitled to take possession of the said premises.",
+    "percent": null,
+    "amount_inr": null,
+    "duration_months": 3,
+    "duration_days": 15,
+    "applies_to": "rent payment and covenant observance",
+    "page": 3,
+    "bbox": [
+     0.15121951219512192,
+     0.46387067645381985,
+     0.8789390578512395,
+     0.7538174649372862
+    ],
+    "region": [
+     0.11340411879459786,
+     0.45887067645381985,
+     0.8865186117032855,
+     0.7588174649372862
+    ],
+    "confidence": 0.286,
+    "exposure_inr": 0,
+    "formula": "how the other side can end the agreement",
+    "assumptions": [],
+    "bucket": "rejection_risk",
+    "trigger": "how the other side can end the agreement",
+    "what_to_do": null
+   }
+  ],
+  "total_every_claim_inr": 100000,
+  "total_income_at_risk_inr": 0,
+  "top_ids": [
+   "c3"
+  ],
+  "red_flags": [
+   {
+    "clause_id": "c5",
+    "page": 2,
+    "type": "maintenance_charge",
+    "label": "maintenance left open with no cap",
+    "exposure_inr": 0
+   },
+   {
+    "clause_id": "c7",
+    "page": 2,
+    "type": "maintenance_charge",
+    "label": "maintenance left open with no cap",
+    "exposure_inr": 0
+   },
+   {
+    "clause_id": "c11",
+    "page": 3,
+    "type": "maintenance_charge",
+    "label": "maintenance left open with no cap",
+    "exposure_inr": 0
+   },
+   {
+    "clause_id": "c1",
+    "page": 2,
+    "type": "entry_rights",
+    "label": "landlord entry rights written into the agreement",
+    "exposure_inr": 0
+   },
+   {
+    "clause_id": "c8",
+    "page": 3,
+    "type": "entry_rights",
+    "label": "landlord entry rights written into the agreement",
+    "exposure_inr": 0
+   }
+  ],
+  "red_flag_score": 18,
+  "checks_run": 17,
+  "taxonomy": [
+   "security_deposit",
+   "notice_period",
+   "lock_in",
+   "rent_escalation",
+   "maintenance_charge",
+   "late_fee",
+   "termination",
+   "restoration",
+   "entry_rights",
+   "brokerage",
+   "sublet",
+   "penalty"
+  ],
+  "context": {
+   "monthly_rent_inr": null,
+   "monthly_salary_inr": null,
+   "principal_inr": null,
+   "tenure_months": null
+  },
+  "scenario": {
+   "key": "rental_agreement",
+   "side": "tenant",
+   "available": false,
+   "note": "The agreement does not print a monthly rent the reader could rely on, so the tenancy arithmetic below is not computed. Each clause is still priced on its own.",
+   "lines": []
+  }
+ },
+ "findings": [
+  {
+   "clause_id": "c3",
+   "why_it_costs": "यदि आप एक महीने का लिखित नोटिस दिए बिना लीज़ समाप्त करते हैं, तो आपको ₹1,00,000 का भुगतान करना होगा।",
+   "what_to_do": "हस्ताक्षर करने से पहले एक महीने का लिखित नोटिस देने की अपनी क्षमता की जाँच करें।",
+   "derived": false
+  },
+  {
+   "clause_id": "c2",
+   "why_it_costs": "यह खंड लीज़ को एक निश्चित अवधि के लिए बाध्य करता है जब तक कि समझौते के किसी प्रावधान के तहत इसे रद्द न किया जाए।",
+   "what_to_do": "हस्ताक्षर करने से पहले लॉक-इन अवधि की पुष्टि करें।",
+   "derived": false
+  },
+  {
+   "clause_id": "c5",
+   "why_it_costs": "यह खंड मकान मालिक को स्वच्छता, विद्युत और जल आपूर्ति कनेक्शन की कार्यशील स्थिति सुनिश्चित करने और वापसी पर उन्हें कार्यशील रखने की जिम्मेदारी सौंपता है।",
+   "what_to_do": "हस्ताक्षर करने से पहले इन फिटिंग्स की वर्तमान स्थिति का निरीक्षण करें।",
+   "derived": false
+  },
+  {
+   "clause_id": "c7",
+   "why_it_costs": "यह खंड आपको दैनिक मरम्मत कार्यों जैसे फ्यूज उड़ना, बल्ब बदलना, नल की लीकेज और पंप रखरखाव के लिए अपने खर्च पर जिम्मेदार बनाता है।",
+   "what_to_do": "हस्ताक्षर करने से पहले इन मामूली मरम्मतों की लागत का अनुमान लगाएँ।",
+   "derived": false
+  },
+  {
+   "clause_id": "c9",
+   "why_it_costs": "यह खंड आपको मासिक किराया अग्रिम रूप से हर महीने की पहली तारीख को भुगतान करने के लिए बाध्य करता है।",
+   "what_to_do": "हस्ताक्षर करने से पहले किराया राशि और भुगतान तिथि की पुष्टि करें।",
+   "derived": false
+  },
+  {
+   "clause_id": "c11",
+   "why_it_costs": "यह खंड आपको वास्तविक बिजली, साझा रखरखाव और पानी के बिल सीधे संबंधित अधिकारियों को भुगतान करने के लिए बाध्य करता है।",
+   "what_to_do": "हस्ताक्षर करने से पहले मीटर रीडिंग और बिल भुगतान प्रक्रिया की जाँच करें।",
+   "derived": false
+  },
+  {
+   "clause_id": "c12",
+   "why_it_costs": "यह खंड जमा राशि का उल्लेख करता है लेकिन राशि निर्दिष्ट नहीं करता।",
+   "what_to_do": "हस्ताक्षर करने से पहले जमा राशि की लिखित पुष्टि प्राप्त करें।",
+   "derived": false
+  },
+  {
+   "clause_id": "c13",
+   "why_it_costs": "यह खंड जमा राशि को समझौते के पालन के लिए सुरक्षा के रूप में रखता है और परिसर छोड़ने पर वापसी की शर्त रखता है।",
+   "what_to_do": "हस्ताक्षर करने से पहले जमा वापसी की शर्तों की लिखित पुष्टि प्राप्त करें।",
+   "derived": false
+  }
+ ],
+ "verdict_hi": "आपकी किराये की अवधि को समाप्त करने के लिए आपको एक महीने का लिखित नोटिस देना होगा। इस नोटिस की अवधि से जुड़े खर्च की सीमा ₹1,00,000 है जो आपको अपनी जेब से देनी पड़ सकती है। इस समझौते में समाप्ति की अवधि तीन महीने की है। समझौते की अवधि समाप्त होने से पहले आपको यह जांचना चाहिए कि सभी शर्तें पूरी हो गई हैं।",
+ "verdict_source": "model",
+ "contradictions": [],
+ "audio": "/sample/rental.mp3"
+}

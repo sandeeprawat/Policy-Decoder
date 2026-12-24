@@ -13,6 +13,36 @@ Earlier deployment, now frozen: https://guileless-starship-60be50.netlify.app (N
 
 ## What it does
 
+Two situations, done properly:
+
+- **A rental agreement, read from the tenant's side.** The deposit and how it comes back, the lock-in and what
+  leaving early costs, the rent increase compounded across the term, the notice you must give, and which running
+  costs are yours rather than the landlord's. The tenancy arithmetic is computed in code from the rent, deposit and
+  term the agreement prints.
+- **A loan agreement, read from the borrower's side.** The real annual cost of the credit once fees are inside it,
+  against the rate the lender advertised: the EMI, the interest over the term, the processing fee, the charge for
+  paying it off early, penal interest, and any insurance bundled into the loan. The effective rate is solved for in
+  code by bisection, never asserted by the model.
+
+Insurance policies and job offers still work through the same pipeline, but the findings, the money and the advice
+are written for these two readers.
+
+### Languages
+
+The verdict and the headline findings are written and spoken in the language the reader picks. Only languages this
+pipeline was measured on are offered: **Hindi, Marathi, Kannada, Gujarati and English**. Tamil, Telugu and Bengali
+are supported by Bulbul and by the chat model in principle, but in testing the script came back in Devanagari or in
+English, so they are not offered rather than shipped broken. A script that drifts into the wrong script is caught in
+code and rewritten, the same way an invented number is.
+
+### Ask about the document, out loud
+
+After the verdict, the reader can hold a button and ask a question in the same language. The answer is built only
+from the extracted clauses, cites the page it came from, and is spoken back. If the clauses do not answer the
+question, the app says so instead of reaching for general advice. An answer that names a clause that does not exist,
+or uses a number the document did not print and the code did not compute, is rejected and retried.
+
+
 1. You upload a PDF, or open the worked sample (the IRDAI-published Arogya Sanjeevani wording, eight pages of it).
 2. Document AI (Sarvam Vision) reads the pages and returns every cost-bearing clause as structured fields.
 3. Each clause gets a page number, a bounding box and a confidence score from Sarvam's own annotations. A clause

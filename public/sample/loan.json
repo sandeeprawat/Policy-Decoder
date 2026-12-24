@@ -1,0 +1,1641 @@
+{
+ "generated_at": "2026-12-24T19:36:10.896Z",
+ "source": {
+  "name": "loan_specimen.pdf",
+  "language": "hi-IN",
+  "pages": 6
+ },
+ "analysis": {
+  "document": {
+   "type": "loan",
+   "type_source": "extractor",
+   "type_label": "Loan agreement",
+   "exposure_label": "Worst case over the loan",
+   "payer_label": "you pay",
+   "at_stake_label": "at stake",
+   "insurer_or_lender": "RBL Bank",
+   "monthly_rent_inr": null,
+   "principal_inr": null,
+   "tenure_months": null,
+   "product_name": "Housing Loan",
+   "sum_insured_inr": 500000,
+   "sum_insured_source": "assumed",
+   "sum_insured_display": "₹5,00,000"
+  },
+  "pages_processed": 6,
+  "clauses_total": 46,
+  "clauses_kept": 46,
+  "clauses_dropped_no_anchor": 0,
+  "clauses": [
+   {
+    "id": "c30",
+    "number": "10(i)",
+    "title": "Penal charges, if any, in case of delayed payment",
+    "type": "penal_interest",
+    "text": "Penal charges, if any, in case of delayed payment 2% of EMI/PEMI Amount + applicable taxes",
+    "percent": 2,
+    "amount_inr": null,
+    "duration_months": null,
+    "duration_days": null,
+    "applies_to": "EMI/PEMI Amount",
+    "page": 5,
+    "bbox": [
+     0.10198152901960786,
+     0.711686935151515,
+     0.925599774509804,
+     0.7270002457575757
+    ],
+    "region": [
+     0.0937453465647059,
+     0.706686935151515,
+     0.933835956964706,
+     0.7320002457575757
+    ],
+    "confidence": 0.9668,
+    "exposure_inr": 10000,
+    "formula": "2% of ₹5,00,000 = ₹10,000",
+    "assumptions": [
+     "charged on the full amount"
+    ],
+    "bucket": "every_claim",
+    "trigger": null,
+    "what_to_do": "Check the rate and whether it applies to the whole balance or only the missed instalment."
+   },
+   {
+    "id": "c34",
+    "number": "(iii)",
+    "title": "Foreclosure charges",
+    "type": "prepayment_penalty",
+    "text": "Foreclosure charges, if applicable Floating Rates: NIL Fixed Rates: 2% of Prepayment amount / Principal Outstanding",
+    "percent": 2,
+    "amount_inr": null,
+    "duration_months": null,
+    "duration_days": null,
+    "applies_to": "Prepayment amount / Principal Outstanding",
+    "page": 6,
+    "bbox": null,
+    "region": [
+     0.5493137341176471,
+     0.10497993212121211,
+     0.8504076478431373,
+     0.1489095418181818
+    ],
+    "confidence": 0.286,
+    "exposure_inr": 10000,
+    "formula": "2% of ₹5,00,000 = ₹10,000",
+    "assumptions": [
+     "charged on the full amount"
+    ],
+    "bucket": "every_claim",
+    "trigger": null,
+    "what_to_do": "Ask for a zero-foreclosure option, or a cap on the charge, before you sign."
+   },
+   {
+    "id": "c35",
+    "number": "(iv)",
+    "title": "Charges for switching of loans from floating to fixed rate and vice versa",
+    "type": "premium_or_fee",
+    "text": "Charges for switching of loans from floating to fixed rate and vice versa 0.5% on principal outstanding or Rs 10,000/- whichever is lower",
+    "percent": 0.5,
+    "amount_inr": 10000,
+    "duration_months": null,
+    "duration_days": null,
+    "applies_to": "principal outstanding",
+    "page": 6,
+    "bbox": null,
+    "region": [
+     0.5493137341176471,
+     0.12194962696969697,
+     0.7140773992156862,
+     0.1489095418181818
+    ],
+    "confidence": 0.286,
+    "exposure_inr": 10000,
+    "formula": "₹10,000 charged to you under this clause",
+    "assumptions": [],
+    "bucket": "every_claim",
+    "trigger": null,
+    "what_to_do": null
+   },
+   {
+    "id": "c43",
+    "number": "(v)",
+    "title": "Rate Switch / Change Charges",
+    "type": "premium_or_fee",
+    "text": "Rate Switch / Change Charges 0.5% on principal outstanding or INR 10,000/- + applicable taxes whichever is lower",
+    "percent": 0.5,
+    "amount_inr": 10000,
+    "duration_months": null,
+    "duration_days": null,
+    "applies_to": "principal outstanding",
+    "page": 6,
+    "bbox": null,
+    "region": [
+     0.15656862274509803,
+     0.3863435787878788,
+     0.3810813988235294,
+     0.4133034933333333
+    ],
+    "confidence": 0.286,
+    "exposure_inr": 10000,
+    "formula": "₹10,000 charged to you under this clause",
+    "assumptions": [],
+    "bucket": "every_claim",
+    "trigger": null,
+    "what_to_do": null
+   },
+   {
+    "id": "c33",
+    "number": "10(ii)",
+    "title": "Non-submission of post disbursement documents fee",
+    "type": "penalty",
+    "text": "Non-submission of post disbursement documents fee*** 5000/- for loans > 35 lacs & Rs. 3000/- for loans upto 35 lacs per month. Charges will be levied from the day the document is due till the same is not submitted",
+    "percent": null,
+    "amount_inr": 5000,
+    "duration_months": null,
+    "duration_days": null,
+    "applies_to": "Non-submission of post disbursement documents",
+    "page": 5,
+    "bbox": [
+     0.5811764584313726,
+     0.8371415203030302,
+     0.9671182572549019,
+     0.8941003206060606
+    ],
+    "region": [
+     0.5761764584313726,
+     0.8321415203030302,
+     0.9721182572549019,
+     0.8991003206060606
+    ],
+    "confidence": 0.9378,
+    "exposure_inr": 5000,
+    "formula": "₹5,000 charged to you under this clause",
+    "assumptions": [],
+    "bucket": "every_claim",
+    "trigger": null,
+    "what_to_do": null
+   },
+   {
+    "id": "c40",
+    "number": "(v)",
+    "title": "Loan cancellation/Rebooking",
+    "type": "premium_or_fee",
+    "text": "Loan cancellation/Rebooking INR 2000/- + applicable taxes per instance (additionally franking/stamping norms as per actuals if applicable)",
+    "percent": null,
+    "amount_inr": 2000,
+    "duration_months": null,
+    "duration_days": null,
+    "applies_to": "per instance",
+    "page": 6,
+    "bbox": null,
+    "region": [
+     0.15656862274509803,
+     0.2827072124242424,
+     0.3746327870588236,
+     0.30966712696969695
+    ],
+    "confidence": 0.286,
+    "exposure_inr": 2000,
+    "formula": "₹2,000 charged to you under this clause",
+    "assumptions": [],
+    "bucket": "every_claim",
+    "trigger": null,
+    "what_to_do": null
+   },
+   {
+    "id": "c5",
+    "number": "2.2.9.",
+    "title": "EMI Overdue Charges",
+    "type": "late_fee",
+    "text": "On occurrence of any Event of Default as specified hereunder, including but not limited to, delay or failure of the Borrower, to pay any amount including Interest on the Due Date, the Bank reserves the right to impose EMI Overdue Charges at such rate as provided in the Schedule I hereunder written.",
+    "percent": 2,
+    "amount_inr": null,
+    "duration_months": null,
+    "duration_days": null,
+    "applies_to": "EMI Overdue Charges",
+    "page": 2,
+    "bbox": [
+     0.1298039192156863,
+     0.05396313212121212,
+     0.47674016313725487,
+     0.11346161606060606
+    ],
+    "region": [
+     0.12480391921568629,
+     0.04896313212121212,
+     0.4817401631372549,
+     0.11846161606060607
+    ],
+    "confidence": 0.9208,
+    "exposure_inr": 600,
+    "formula": "2% of the monthly amount = ₹600",
+    "assumptions": [],
+    "bucket": "every_claim",
+    "trigger": null,
+    "what_to_do": null
+   },
+   {
+    "id": "c12",
+    "number": "3.2",
+    "title": "REPAYMENT",
+    "type": "late_fee",
+    "text": "In the event of any dishonour of PDC/SI/ECS/NACH instruction, the Borrower agrees to pay charge as mentioned in Schedule I hereunder written, in addition to any EMI Overdue Charges that may be levied by the Bank.",
+    "percent": null,
+    "amount_inr": 500,
+    "duration_months": null,
+    "duration_days": null,
+    "applies_to": "dishonour of PDC/SI/ECS/NACH instruction",
+    "page": 2,
+    "bbox": null,
+    "region": [
+     0.5328431435294118,
+     0.44926616333333325,
+     0.9154535423529411,
+     0.47088585484848483
+    ],
+    "confidence": 0.286,
+    "exposure_inr": 500,
+    "formula": "₹500 charged each time a payment is late",
+    "assumptions": [],
+    "bucket": "every_claim",
+    "trigger": null,
+    "what_to_do": null
+   },
+   {
+    "id": "c31",
+    "number": "10(ii)",
+    "title": "Cheque / ECS / NACH Dishonour",
+    "type": "penalty",
+    "text": "Cheque / ECS / NACH Dishonour Charges: Rs 500/- applicable taxes per instance",
+    "percent": null,
+    "amount_inr": 500,
+    "duration_months": null,
+    "duration_days": null,
+    "applies_to": "Cheque / ECS / NACH Dishonour",
+    "page": 5,
+    "bbox": [
+     0.5811764584313726,
+     0.7277475618181817,
+     0.8927014411764707,
+     0.7583639351515151
+    ],
+    "region": [
+     0.09408831423921568,
+     0.7227475618181817,
+     0.9006085018392157,
+     0.7633639351515151
+    ],
+    "confidence": 0.9378,
+    "exposure_inr": 500,
+    "formula": "₹500 charged to you under this clause",
+    "assumptions": [],
+    "bucket": "every_claim",
+    "trigger": null,
+    "what_to_do": null
+   },
+   {
+    "id": "c32",
+    "number": "10(ii)",
+    "title": "Charges for non-collection of property documents",
+    "type": "penalty",
+    "text": "Charges for non-collection of property documents post 60 days from the loan closure date - INR 500/- per month. Charges will be levied till collection of documents.",
+    "percent": null,
+    "amount_inr": 500,
+    "duration_months": null,
+    "duration_days": 60,
+    "applies_to": "non-collection of property documents",
+    "page": 5,
+    "bbox": [
+     0.5811764584313726,
+     0.7739596718181818,
+     0.9645233380392157,
+     0.8200305969696969
+    ],
+    "region": [
+     0.5761764584313726,
+     0.7689596718181818,
+     0.9695233380392158,
+     0.8250305969696969
+    ],
+    "confidence": 0.9378,
+    "exposure_inr": 500,
+    "formula": "₹500 charged to you under this clause",
+    "assumptions": [],
+    "bucket": "every_claim",
+    "trigger": null,
+    "what_to_do": null
+   },
+   {
+    "id": "c36",
+    "number": "(v)",
+    "title": "Repayment Mode Swap Changes",
+    "type": "premium_or_fee",
+    "text": "Repayment Mode Swap Changes INR 500/- + applicable taxes per instance",
+    "percent": null,
+    "amount_inr": 500,
+    "duration_months": null,
+    "duration_days": null,
+    "applies_to": "per instance",
+    "page": 6,
+    "bbox": [
+     0.16156862274509803,
+     0.20043448121212123,
+     0.8464899082352941,
+     0.21739439606060604
+    ],
+    "region": [
+     0.15471940989019609,
+     0.19543448121212123,
+     0.853339121090196,
+     0.22239439606060604
+    ],
+    "confidence": 0.9668,
+    "exposure_inr": 500,
+    "formula": "₹500 charged to you under this clause",
+    "assumptions": [],
+    "bucket": "every_claim",
+    "trigger": null,
+    "what_to_do": null
+   },
+   {
+    "id": "c41",
+    "number": "(v)",
+    "title": "Charges for List of Document",
+    "type": "premium_or_fee",
+    "text": "Charges for List of Document INR 500/- + applicable taxes per instance",
+    "percent": null,
+    "amount_inr": 500,
+    "duration_months": null,
+    "duration_days": null,
+    "applies_to": "per instance",
+    "page": 6,
+    "bbox": [
+     0.16156862274509803,
+     0.3392223581818182,
+     0.8464899082352941,
+     0.3561822727272727
+    ],
+    "region": [
+     0.15471940989019609,
+     0.33422235818181817,
+     0.853339121090196,
+     0.3611822727272727
+    ],
+    "confidence": 0.9668,
+    "exposure_inr": 500,
+    "formula": "₹500 charged to you under this clause",
+    "assumptions": [],
+    "bucket": "every_claim",
+    "trigger": null,
+    "what_to_do": null
+   },
+   {
+    "id": "c42",
+    "number": "(v)",
+    "title": "Documents Retrieval / Issuance of Photocopies of Property Documents",
+    "type": "premium_or_fee",
+    "text": "Documents Retrieval / Issuance of Photocopies of Property Documents INR 500/- + applicable taxes per instance",
+    "percent": null,
+    "amount_inr": 500,
+    "duration_months": null,
+    "duration_days": null,
+    "applies_to": "per instance",
+    "page": 6,
+    "bbox": null,
+    "region": [
+     0.15656862274509803,
+     0.3517981139393939,
+     0.5209966862745098,
+     0.39572773787878784
+    ],
+    "confidence": 0.286,
+    "exposure_inr": 500,
+    "formula": "₹500 charged to you under this clause",
+    "assumptions": [],
+    "bucket": "every_claim",
+    "trigger": null,
+    "what_to_do": null
+   },
+   {
+    "id": "c44",
+    "number": "(v)",
+    "title": "Field Collection Charges",
+    "type": "premium_or_fee",
+    "text": "Field Collection Charges INR 500/- + applicable taxes per instance",
+    "percent": null,
+    "amount_inr": 500,
+    "duration_months": null,
+    "duration_days": null,
+    "applies_to": "per instance",
+    "page": 6,
+    "bbox": [
+     0.16156862274509803,
+     0.4258890145454545,
+     0.8464899082352941,
+     0.44284892909090906
+    ],
+    "region": [
+     0.15471940989019609,
+     0.4208890145454545,
+     0.853339121090196,
+     0.44784892909090906
+    ],
+    "confidence": 0.9668,
+    "exposure_inr": 500,
+    "formula": "₹500 charged to you under this clause",
+    "assumptions": [],
+    "bucket": "every_claim",
+    "trigger": null,
+    "what_to_do": null
+   },
+   {
+    "id": "c37",
+    "number": "(v)",
+    "title": "Duplicate Interest Certificate (Provisional/Actual) Issuance Charges",
+    "type": "premium_or_fee",
+    "text": "Duplicate Interest Certificate (Provisional/Actual) Issuance Charges INR 250/- + applicable taxes per instance",
+    "percent": null,
+    "amount_inr": 250,
+    "duration_months": null,
+    "duration_days": null,
+    "applies_to": "per instance",
+    "page": 6,
+    "bbox": null,
+    "region": [
+     0.15656862274509803,
+     0.21301023696969695,
+     0.5176707501960784,
+     0.2569398609090909
+    ],
+    "confidence": 0.286,
+    "exposure_inr": 250,
+    "formula": "₹250 charged to you under this clause",
+    "assumptions": [],
+    "bucket": "every_claim",
+    "trigger": null,
+    "what_to_do": null
+   },
+   {
+    "id": "c38",
+    "number": "(v)",
+    "title": "Duplicate NOC/ No Due Certificate",
+    "type": "premium_or_fee",
+    "text": "Duplicate NOC/ No Due Certificate INR 250/- + applicable taxes per instance",
+    "percent": null,
+    "amount_inr": 250,
+    "duration_months": null,
+    "duration_days": null,
+    "applies_to": "per instance",
+    "page": 6,
+    "bbox": [
+     0.16156862274509803,
+     0.25255570181818177,
+     0.8464899082352941,
+     0.2695156166666666
+    ],
+    "region": [
+     0.15471940989019609,
+     0.24755570181818176,
+     0.853339121090196,
+     0.27451561666666663
+    ],
+    "confidence": 0.9668,
+    "exposure_inr": 250,
+    "formula": "₹250 charged to you under this clause",
+    "assumptions": [],
+    "bucket": "every_claim",
+    "trigger": null,
+    "what_to_do": null
+   },
+   {
+    "id": "c39",
+    "number": "(v)",
+    "title": "CIBIL Report Charges",
+    "type": "premium_or_fee",
+    "text": "CIBIL Report Charges INR 100/- + applicable taxes per report",
+    "percent": null,
+    "amount_inr": 100,
+    "duration_months": null,
+    "duration_days": null,
+    "applies_to": "per report",
+    "page": 6,
+    "bbox": [
+     0.16156862274509803,
+     0.27013145757575757,
+     0.8280341250980393,
+     0.2870913721212121
+    ],
+    "region": [
+     0.15490396772156861,
+     0.26513145757575757,
+     0.8346987801215687,
+     0.2920913721212121
+    ],
+    "confidence": 0.9668,
+    "exposure_inr": 100,
+    "formula": "₹100 charged to you under this clause",
+    "assumptions": [],
+    "bucket": "every_claim",
+    "trigger": null,
+    "what_to_do": null
+   },
+   {
+    "id": "c1",
+    "number": "2.2.1",
+    "title": "Interest",
+    "type": "interest_rate",
+    "text": "The Borrower covenants with the Bank to pay interest on the Facility and amounts drawn there under and all outstanding amount on such dates as mentioned in the Schedule or as may be communicated by the Bank separately, at the rate of Interest applicable from time to time on such Facility. Interest shall begin to accrue from the date of first disbursal. For loans disbursed by cheque, or demand draft, interest shall begin to accrue from the date of delivery of cheque, or demand draft to the Borrower and for Facility disbursed vide account transfer, interest shall begin to accrue from the date of issue of transfer instruction irrespective of the time taken for the transit/collection/transfer realisation of the cheque/payment by the Borrower or the Borrower’s Bank.",
+    "percent": null,
+    "amount_inr": null,
+    "duration_months": null,
+    "duration_days": null,
+    "applies_to": "Facility and amounts drawn there under and all outstanding amount",
+    "page": 1,
+    "bbox": [
+     0.1298039192156863,
+     0.7721449730303029,
+     0.4891571588235294,
+     0.903764636969697
+    ],
+    "region": [
+     0.08951052352941176,
+     0.7671270363636364,
+     0.4941571588235294,
+     0.908764636969697
+    ],
+    "confidence": 0.9208,
+    "exposure_inr": 0,
+    "formula": "Rate stated without a figure.",
+    "assumptions": [
+     "2 years",
+     "flat interest, not reducing balance"
+    ],
+    "bucket": "every_claim",
+    "trigger": null,
+    "what_to_do": "Ask for the effective rate including fees, not just the headline rate."
+   },
+   {
+    "id": "c2",
+    "number": "2.2.3",
+    "title": "Interest rates change",
+    "type": "interest_rate",
+    "text": "Save and except as provided under clause 2.24 below, for administrative convenience, if there is any change in the Interest rates, the EMI amount is intended to be kept constant irrespective of variation in the Interest rate as a result of this, the number of EMIs is liable to vary. the Bank shall communicate the details of impact of such change to the Borrower and the Borrower may request for (i) change in the tenure of the Facility with no change in the EMI amount; or (ii) increase in EMI amount with no change in tenure; or (iii) change in the tenure of the Facility as well as the EMI amount",
+    "percent": null,
+    "amount_inr": null,
+    "duration_months": null,
+    "duration_days": null,
+    "applies_to": "EMI amount",
+    "page": 1,
+    "bbox": null,
+    "region": [
+     0.5402941066666667,
+     0.04502374212121212,
+     0.9153765894117647,
+     0.06664343333333334
+    ],
+    "confidence": 0.286,
+    "exposure_inr": 0,
+    "formula": "Rate stated without a figure.",
+    "assumptions": [
+     "2 years",
+     "flat interest, not reducing balance"
+    ],
+    "bucket": "every_claim",
+    "trigger": null,
+    "what_to_do": "Ask for the effective rate including fees, not just the headline rate."
+   },
+   {
+    "id": "c3",
+    "number": "2.2.4",
+    "title": "Increase the EMI amount",
+    "type": "other",
+    "text": "Notwithstanding anything to the contrary contained in this Agreement, the Bank shall be entitled to increase the EMI amount suitably if: (i) the change in the tenor leads to negative amortization (i.e., EMI not being adequate to cover interest); or (ii)the principal component contained in the EMI is inadequate to amortize the loan within the tenure of the Facility as determined by the Bank; or (iii) occurrence of any Event of Default; or (iv) conditions provided under the Sanction Letter are breached.",
+    "percent": null,
+    "amount_inr": null,
+    "duration_months": null,
+    "duration_days": null,
+    "applies_to": "EMI amount",
+    "page": 1,
+    "bbox": [
+     0.5452941066666667,
+     0.23850859060606058,
+     0.8984465039215686,
+     0.3340676615151515
+    ],
+    "region": [
+     0.5051920917647059,
+     0.23349248393939392,
+     0.9034465039215686,
+     0.3390676615151515
+    ],
+    "confidence": 0.9378,
+    "exposure_inr": 0,
+    "formula": "flagged by the extractor; no rupee effect could be computed",
+    "assumptions": [],
+    "bucket": "every_claim",
+    "trigger": null,
+    "what_to_do": null
+   },
+   {
+    "id": "c4",
+    "number": "2.2.6",
+    "title": "Interest and other amounts",
+    "type": "penal_interest",
+    "text": "Without prejudice to the Bank’s rights, Interest as aforesaid and the other amounts payable by the Borrower shall be charged / debited to the Borrower’s Facility account on the respective Due Date thereof and shall be deemed to form part of the Borrower’s Dues. Such Interest and other amounts shall, accordingly, attract Interest at the same rate as applicable to the Facility in terms of this Agreement until payment thereof.",
+    "percent": null,
+    "amount_inr": null,
+    "duration_months": null,
+    "duration_days": null,
+    "applies_to": "Interest and other amounts payable by the Borrower",
+    "page": 1,
+    "bbox": null,
+    "region": [
+     0.5402941066666667,
+     0.4324479721212121,
+     0.9034860325490197,
+     0.4660373745454546
+    ],
+    "confidence": 0.286,
+    "exposure_inr": 0,
+    "formula": "null% of ₹5,00,000 = ₹0",
+    "assumptions": [
+     "charged on the full amount"
+    ],
+    "bucket": "every_claim",
+    "trigger": null,
+    "what_to_do": "Check the rate and whether it applies to the whole balance or only the missed instalment."
+   },
+   {
+    "id": "c6",
+    "number": "2.2.10.",
+    "title": "Increased Cost",
+    "type": "other",
+    "text": "The Borrower agrees to pay to the Bank, the amount of any cost incurred by the Bank or any of its affiliates as a result of: a) the introduction of, or any change in the interpretation, administration or application of, any Applicable Law; and/or b) compliance with any law or regulation made effective after the date of the Sanction Letter; and/or c) additional solicitors and lawyer’s fees or introduction of new or additional stamp duty, registration charges and other incidental expenses incurred or levied in connection with the Facility.",
+    "percent": null,
+    "amount_inr": null,
+    "duration_months": null,
+    "duration_days": null,
+    "applies_to": "Increased Cost",
+    "page": 2,
+    "bbox": null,
+    "region": [
+     0.08931083921568626,
+     0.23076674999999996,
+     0.20920131764705882,
+     0.25240852515151513
+    ],
+    "confidence": 0.286,
+    "exposure_inr": 0,
+    "formula": "flagged by the extractor; no rupee effect could be computed",
+    "assumptions": [],
+    "bucket": "every_claim",
+    "trigger": null,
+    "what_to_do": null
+   },
+   {
+    "id": "c7",
+    "number": "2.3.",
+    "title": "Interest Reset",
+    "type": "interest_rate",
+    "text": "The rate of Interest stipulated will be subject to revision and shall be reset, as per the terms laid down in the Schedule I, and the Borrower shall thereafter pay interest at such reset rate.",
+    "percent": null,
+    "amount_inr": null,
+    "duration_months": 3,
+    "duration_days": null,
+    "applies_to": "Interest",
+    "page": 2,
+    "bbox": [
+     0.1298039192156863,
+     0.3806297903030303,
+     0.4768318831372549,
+     0.41618887454545456
+    ],
+    "region": [
+     0.12480391921568629,
+     0.3756297903030303,
+     0.4818318831372549,
+     0.42118887454545456
+    ],
+    "confidence": 0.9668,
+    "exposure_inr": 0,
+    "formula": "Rate stated without a figure.",
+    "assumptions": [
+     "2 years",
+     "flat interest, not reducing balance"
+    ],
+    "bucket": "every_claim",
+    "trigger": null,
+    "what_to_do": "Ask for the effective rate including fees, not just the headline rate."
+   },
+   {
+    "id": "c8",
+    "number": "2.4.1.",
+    "title": "Fees, Charges, Duties and Taxes",
+    "type": "processing_fee",
+    "text": "The Borrower agrees that processing fees, administrative fees, commitment charges, charges towards issuance of duplicate statements, cheque bouncing charges, late payment charges and all such other charges as are specified in the Schedule I hereunder written shall be payable on the sanctioned Facility amount by the Borrower and are non-refundable in nature. Further, it has been agreed that all taxes and duties including service tax are to be borne by the Borrower. The Borrower shall also bear and pay all costs and expenses (including all legal costs borne by the Bank) on a full indemnity basis incurred and or to be incurred by the Bank for investigation of title to any Property offered as security and for the preparation, execution, preservation, performance, enforcement and realization of the Borrower’s Dues, Transaction Documents and other instruments.",
+    "percent": null,
+    "amount_inr": null,
+    "duration_months": null,
+    "duration_days": null,
+    "applies_to": "processing fees, administrative fees, commitment charges, charges towards issuance of duplicate statements, cheque bouncing charges, late payment charges, taxes and duties, legal costs",
+    "page": 2,
+    "bbox": null,
+    "region": [
+     0.08931372431372549,
+     0.4136600972727272,
+     0.29453533843137253,
+     0.43527978848484844
+    ],
+    "confidence": 0.286,
+    "exposure_inr": 0,
+    "formula": "null% of ₹5,00,000 = ₹0",
+    "assumptions": [
+     "charged on the full amount"
+    ],
+    "bucket": "every_claim",
+    "trigger": null,
+    "what_to_do": "Ask for the fee as a rupee figure, and whether it is deducted from the amount disbursed."
+   },
+   {
+    "id": "c9",
+    "number": "2.4.2.",
+    "title": "Fees, Charges, Duties and Taxes",
+    "type": "other",
+    "text": "All sums payable by the Borrower under this Agreement shall be paid free of any restriction or condition and free and clear of and without any counter-claim, set off, deduction or withholding, whether on account of tax deductions, charges, stamp duty, liability or impost or otherwise, if any. The Borrower shall reimburse all sums paid and/ or expenses incurred by the Bank in relation to the Facility within 30 (thirty) days as and when called upon to do so by the Bank or the Bank shall be entitled to include such amounts into the principal amount of the Facility and modify the EMIs and/or tenure of the Facility as may be decided by the Bank.",
+    "percent": null,
+    "amount_inr": null,
+    "duration_months": null,
+    "duration_days": 30,
+    "applies_to": "reimbursement of sums paid and/or expenses incurred by the Bank",
+    "page": 2,
+    "bbox": null,
+    "region": [
+     0.08931372431372549,
+     0.4136600972727272,
+     0.29453533843137253,
+     0.43527978848484844
+    ],
+    "confidence": 0.286,
+    "exposure_inr": 0,
+    "formula": "flagged by the extractor; no rupee effect could be computed",
+    "assumptions": [],
+    "bucket": "every_claim",
+    "trigger": null,
+    "what_to_do": null
+   },
+   {
+    "id": "c10",
+    "number": "2.5.4.",
+    "title": "Drawdown/Disbursement",
+    "type": "other",
+    "text": "On execution of this Agreement, the Borrower shall not be entitled to cancel the Facility or refuse to accept the disbursement of the Facility, except with the approval of the Bank and on payment to the Bank, of such cancellation charges as may be stipulated by the Bank from time to time.",
+    "percent": null,
+    "amount_inr": null,
+    "duration_months": null,
+    "duration_days": null,
+    "applies_to": "cancellation charges",
+    "page": 2,
+    "bbox": [
+     0.5513725650980392,
+     0.12426616727272727,
+     0.9103921462745098,
+     0.1839161624242424
+    ],
+    "region": [
+     0.511270774509804,
+     0.11924881727272726,
+     0.9153921462745098,
+     0.18891616242424242
+    ],
+    "confidence": 0.9668,
+    "exposure_inr": 0,
+    "formula": "flagged by the extractor; no rupee effect could be computed",
+    "assumptions": [],
+    "bucket": "every_claim",
+    "trigger": null,
+    "what_to_do": null
+   },
+   {
+    "id": "c11",
+    "number": "3.1",
+    "title": "REPAYMENT",
+    "type": "other",
+    "text": "The Borrower shall repay / pay the Facility and all interest and other charges thereon to the Bank in the manner and on the Due Date, as stipulated in the Schedule.",
+    "percent": null,
+    "amount_inr": null,
+    "duration_months": null,
+    "duration_days": null,
+    "applies_to": "Facility, interest and other charges",
+    "page": 2,
+    "bbox": [
+     0.5378431435294118,
+     0.20002374303030301,
+     0.9106190717647059,
+     0.23573434515151517
+    ],
+    "region": [
+     0.5051960870588235,
+     0.195023743030303,
+     0.9156190717647059,
+     0.24073434515151518
+    ],
+    "confidence": 0.9208,
+    "exposure_inr": 0,
+    "formula": "flagged by the extractor; no rupee effect could be computed",
+    "assumptions": [],
+    "bucket": "every_claim",
+    "trigger": null,
+    "what_to_do": null
+   },
+   {
+    "id": "c13",
+    "number": "3.9 a)",
+    "title": "Prepayment",
+    "type": "prepayment_penalty",
+    "text": "The Bank may, in its sole discretion and on such terms as to prepayment fees, etc., as provided in the Schedule hereunder written, permit prepayment/acceleration of EMIs or prepayment at the request of the Borrower, subject to the fact that the Bank may specify, from time to time, the minimum amount of prepayment/ amounts payable on account of acceleration of EMI. If permitted by the Bank, the Borrower shall give prior written notice of at least 15 (fifteen) days of its intention to prepay the full amount of the Facility and pay to the Bank such prepayment charges as provided in Schedule I hereunder written or as may be prescribed by the Bank from time to time.",
+    "percent": null,
+    "amount_inr": null,
+    "duration_months": null,
+    "duration_days": 15,
+    "applies_to": "prepayment of the Facility",
+    "page": 3,
+    "bbox": [
+     0.1298039192156863,
+     0.6218419124242425,
+     0.4889820003921569,
+     0.7417949609090908
+    ],
+    "region": [
+     0.12480391921568629,
+     0.6168419124242425,
+     0.4939820003921569,
+     0.7467949609090908
+    ],
+    "confidence": 0.9208,
+    "exposure_inr": 0,
+    "formula": "null% of ₹5,00,000 = ₹0",
+    "assumptions": [
+     "charged on the full amount"
+    ],
+    "bucket": "every_claim",
+    "trigger": null,
+    "what_to_do": "Ask for a zero-foreclosure option, or a cap on the charge, before you sign."
+   },
+   {
+    "id": "c16",
+    "number": "6.3.",
+    "title": "Loss Payee",
+    "type": "other",
+    "text": "The Borrower agrees that the Bank shall have the right to receive and adjust any payment/s that it may receive as an assignee of the insurance in its capacity as “Loss Payee”, in relation to the Property of the Borrower, towards the Facility under this Agreement.",
+    "percent": null,
+    "amount_inr": null,
+    "duration_months": null,
+    "duration_days": null,
+    "applies_to": "insurance payments",
+    "page": 4,
+    "bbox": [
+     0.13588234941176472,
+     0.2503267827272727,
+     0.48864605647058823,
+     0.2980070678787879
+    ],
+    "region": [
+     0.13088234941176471,
+     0.2453267827272727,
+     0.49364605647058823,
+     0.3030070678787879
+    ],
+    "confidence": 0.9348,
+    "exposure_inr": 0,
+    "formula": "flagged by the extractor; no rupee effect could be computed",
+    "assumptions": [],
+    "bucket": "every_claim",
+    "trigger": null,
+    "what_to_do": null
+   },
+   {
+    "id": "c19",
+    "number": "7.3.",
+    "title": "Notification of Events",
+    "type": "other",
+    "text": "Promptly, and not later than 7 days from the occurrence of any of the following events, notify the Bank in writing with full details of the same: (a) death of any of the Borrower/s; (b) any theft or total loss/damage of the Property(ies), and (c) all change/s in the location/ address of any of the Borrower/s’ office or residence or place of business or of the place where the Property(ies) is/are stored (d) any change in the Borrower’s employment, business or profession.",
+    "percent": null,
+    "amount_inr": null,
+    "duration_months": null,
+    "duration_days": 7,
+    "applies_to": "notification of specific events",
+    "page": 4,
+    "bbox": null,
+    "region": null,
+    "confidence": 0.286,
+    "exposure_inr": 0,
+    "formula": "flagged by the extractor; no rupee effect could be computed",
+    "assumptions": [],
+    "bucket": "every_claim",
+    "trigger": null,
+    "what_to_do": null
+   },
+   {
+    "id": "c20",
+    "number": "7.7.",
+    "title": "Costs and Expenses",
+    "type": "premium_or_fee",
+    "text": "Pay all costs, charges and expenses in any way incurred by the Bank, including travelling and other allowances, such stamp duty, registration fees, other duties, taxes, charges and other penalties if and when the Borrower is required to pay according to the laws for the time being in force, and in the event of the Borrower failing to pay such stamp duty, other duties, taxes and penalties, as aforesaid, the Bank will be at liberty (but shall not be obliged) to pay the same and the Borrower shall reimburse the same to the Bank on demand with Interest thereon at the same rate as on defaulted EMIs in respect of the Facility as specified hereinabove with monthly rests from the date of payment and until such reimbursement by the Borrower. The Borrower shall pay inspection charges, commitment charges and all other applicable charges.",
+    "percent": null,
+    "amount_inr": null,
+    "duration_months": null,
+    "duration_days": null,
+    "applies_to": "Bank costs, charges, and expenses",
+    "page": 4,
+    "bbox": null,
+    "region": [
+     0.5463725650980392,
+     0.4285085745454545,
+     0.9098969450980391,
+     0.462097976969697
+    ],
+    "confidence": 0.286,
+    "exposure_inr": 0,
+    "formula": "₹0 charged to you under this clause",
+    "assumptions": [],
+    "bucket": "every_claim",
+    "trigger": null,
+    "what_to_do": null
+   },
+   {
+    "id": "c22",
+    "number": "7.12.",
+    "title": "Property Maintenance",
+    "type": "maintenance_charge",
+    "text": "Maintain the Property purchased/completed in good order and condition and all necessary repairs, additions and improvements thereto will be made during the currency of the Facility and that the Borrower will ensure that the value of the Property does not diminish.",
+    "percent": null,
+    "amount_inr": null,
+    "duration_months": null,
+    "duration_days": null,
+    "applies_to": "Property",
+    "page": 4,
+    "bbox": null,
+    "region": null,
+    "confidence": 0.286,
+    "exposure_inr": 0,
+    "formula": "Maintenance passed to you with no figure or cap.",
+    "assumptions": [],
+    "bucket": "every_claim",
+    "trigger": null,
+    "what_to_do": null
+   },
+   {
+    "id": "c23",
+    "number": "7.13.",
+    "title": "Residential Status Change",
+    "type": "other",
+    "text": "The Borrower shall notify the Bank of any change in its residential status within 15 (fifteen) days of such change.",
+    "percent": null,
+    "amount_inr": null,
+    "duration_months": null,
+    "duration_days": 15,
+    "applies_to": "residential status",
+    "page": 4,
+    "bbox": null,
+    "region": [
+     0.5463725650980392,
+     0.603508563030303,
+     0.9093167749019607,
+     0.6251282542424241
+    ],
+    "confidence": 0.286,
+    "exposure_inr": 0,
+    "formula": "flagged by the extractor; no rupee effect could be computed",
+    "assumptions": [],
+    "bucket": "every_claim",
+    "trigger": null,
+    "what_to_do": null
+   },
+   {
+    "id": "c24",
+    "number": "7.14.",
+    "title": "Compliance and Upkeep",
+    "type": "maintenance_charge",
+    "text": "The Borrower shall duly and punctually comply with all the terms and conditions of holding the Property and all the rules, regulations, bye-laws, etc., of the concerned co-operative society, association, company or any other competent authority, and pay such maintenance and other charges for the upkeep of the Property as also any other dues, etc., as may be payable in respect of the Property and/or of the use thereof.",
+    "percent": null,
+    "amount_inr": null,
+    "duration_months": null,
+    "duration_days": null,
+    "applies_to": "Property upkeep and dues",
+    "page": 4,
+    "bbox": null,
+    "region": null,
+    "confidence": 0.286,
+    "exposure_inr": 0,
+    "formula": "Maintenance passed to you with no figure or cap.",
+    "assumptions": [],
+    "bucket": "every_claim",
+    "trigger": null,
+    "what_to_do": null
+   },
+   {
+    "id": "c26",
+    "number": "(i)",
+    "title": "Processing fees",
+    "type": "processing_fee",
+    "text": "Processing fees One-Time",
+    "percent": null,
+    "amount_inr": null,
+    "duration_months": null,
+    "duration_days": null,
+    "applies_to": "One-Time",
+    "page": 5,
+    "bbox": [
+     0.10198152901960786,
+     0.5978990818181817,
+     0.34302564431372545,
+     0.6132123924242424
+    ],
+    "region": [
+     0.09698152901960785,
+     0.5928990818181817,
+     0.34802564431372546,
+     0.6182123924242424
+    ],
+    "confidence": 0.9208,
+    "exposure_inr": 0,
+    "formula": "null% of ₹5,00,000 = ₹0",
+    "assumptions": [
+     "charged on the full amount"
+    ],
+    "bucket": "every_claim",
+    "trigger": null,
+    "what_to_do": "Ask for the fee as a rupee figure, and whether it is deducted from the amount disbursed."
+   },
+   {
+    "id": "c28",
+    "number": "(iii)",
+    "title": "Legal & Valuation fees",
+    "type": "premium_or_fee",
+    "text": "Legal & Valuation fees One-Time",
+    "percent": null,
+    "amount_inr": null,
+    "duration_months": null,
+    "duration_days": null,
+    "applies_to": "One-Time",
+    "page": 5,
+    "bbox": [
+     0.10197557450980392,
+     0.6300202778787879,
+     0.34302564431372545,
+     0.6453335884848485
+    ],
+    "region": [
+     0.09697557450980392,
+     0.6250202778787879,
+     0.34802564431372546,
+     0.6503335884848485
+    ],
+    "confidence": 0.9668,
+    "exposure_inr": 0,
+    "formula": "₹0 charged to you under this clause",
+    "assumptions": [],
+    "bucket": "every_claim",
+    "trigger": null,
+    "what_to_do": null
+   },
+   {
+    "id": "c29",
+    "number": "(iv)",
+    "title": "CERSAI Charges",
+    "type": "premium_or_fee",
+    "text": "CERSAI Charges One-Time",
+    "percent": null,
+    "amount_inr": null,
+    "duration_months": null,
+    "duration_days": null,
+    "applies_to": "One-Time",
+    "page": 5,
+    "bbox": [
+     0.10191563019607844,
+     0.6460809048484848,
+     0.34302564431372545,
+     0.6613942154545455
+    ],
+    "region": [
+     0.09691563019607843,
+     0.6410809048484848,
+     0.34802564431372546,
+     0.6663942154545455
+    ],
+    "confidence": 0.9668,
+    "exposure_inr": 0,
+    "formula": "₹0 charged to you under this clause",
+    "assumptions": [],
+    "bucket": "every_claim",
+    "trigger": null,
+    "what_to_do": null
+   },
+   {
+    "id": "c45",
+    "number": "(v)",
+    "title": "Other Statutory / Mortgage creation charges e.g. Stamp duty, MOD, MOE, etc.",
+    "type": "premium_or_fee",
+    "text": "Other Statutory / Mortgage creation charges e.g. Stamp duty, MOD, MOE, etc. At Actuals",
+    "percent": null,
+    "amount_inr": null,
+    "duration_months": null,
+    "duration_days": null,
+    "applies_to": "At Actuals",
+    "page": 6,
+    "bbox": [
+     0.16156862274509803,
+     0.44346477,
+     0.5019216098039215,
+     0.47739439393939387
+    ],
+    "region": [
+     0.15656862274509803,
+     0.43846477,
+     0.5069216098039215,
+     0.4823943939393939
+    ],
+    "confidence": 0.9451,
+    "exposure_inr": 0,
+    "formula": "₹0 charged to you under this clause",
+    "assumptions": [],
+    "bucket": "every_claim",
+    "trigger": null,
+    "what_to_do": null
+   },
+   {
+    "id": "c46",
+    "number": "(v)",
+    "title": "Legal, Repossession & Incidental Charges",
+    "type": "premium_or_fee",
+    "text": "Legal, Repossession & Incidental Charges At Actuals",
+    "percent": null,
+    "amount_inr": null,
+    "duration_months": null,
+    "duration_days": null,
+    "applies_to": "At Actuals",
+    "page": 6,
+    "bbox": [
+     0.16156862274509803,
+     0.4780102351515152,
+     0.6264215364705882,
+     0.4949701496969697
+    ],
+    "region": [
+     0.15656862274509803,
+     0.4730102351515152,
+     0.6314215364705882,
+     0.4999701496969697
+    ],
+    "confidence": 0.9668,
+    "exposure_inr": 0,
+    "formula": "₹0 charged to you under this clause",
+    "assumptions": [],
+    "bucket": "every_claim",
+    "trigger": null,
+    "what_to_do": null
+   },
+   {
+    "id": "c14",
+    "number": "6.1.",
+    "title": "Security",
+    "type": "collateral",
+    "text": "The repayment of the Borrower’s Dues to the Bank shall be secured in such manner as specified in the Schedule II. The Borrower agrees and undertakes that it shall create and perfect or cause to be created and perfected the security on the Property as specified in the Schedule, in such form and manner as may be required by the Bank, having such ranking as specified in the Schedule II and within such timelines as specified in the Schedule hereof.",
+    "percent": null,
+    "amount_inr": null,
+    "duration_months": null,
+    "duration_days": null,
+    "applies_to": "repayment of Borrower’s Dues",
+    "page": 4,
+    "bbox": [
+     0.13588234941176472,
+     0.04184192,
+     0.48858698000000006,
+     0.12543130545454545
+    ],
+    "region": [
+     0.13088234941176471,
+     0.03684192,
+     0.49358698000000006,
+     0.13043130545454545
+    ],
+    "confidence": 0.9208,
+    "exposure_inr": 0,
+    "formula": "the asset you pledge can be taken if you default",
+    "assumptions": [],
+    "bucket": "rejection_risk",
+    "trigger": "asset pledged",
+    "what_to_do": null
+   },
+   {
+    "id": "c15",
+    "number": "6.2.",
+    "title": "Additional Security",
+    "type": "collateral",
+    "text": "Without prejudice to the rights of the Bank under this Agreement, in the event the Bank is of the view that there is a substantial deterioration in the value of the Security which has been provided to the Bank or in the event that the Security furnished by the Borrower is found to be insufficient/ incorrect in value, the Bank may call upon the Borrower to furnish such additional/alternate security as may be required by the Bank and the Borrower agrees and undertakes that it shall create and perfect the security interest over such additional/alternate security, in a form and manner to the satisfaction of the Bank within such time period as may be specified by the Bank in this regard.",
+    "percent": null,
+    "amount_inr": null,
+    "duration_months": null,
+    "duration_days": null,
+    "applies_to": "Security",
+    "page": 4,
+    "bbox": [
+     0.13588234941176472,
+     0.12805404606060605,
+     0.488937585882353,
+     0.2478555612121212
+    ],
+    "region": [
+     0.13088234941176471,
+     0.12305404606060605,
+     0.493937585882353,
+     0.2528555612121212
+    ],
+    "confidence": 0.286,
+    "exposure_inr": 0,
+    "formula": "the asset you pledge can be taken if you default",
+    "assumptions": [],
+    "bucket": "rejection_risk",
+    "trigger": "asset pledged",
+    "what_to_do": null
+   },
+   {
+    "id": "c17",
+    "number": "6.4.",
+    "title": "Continuing Security",
+    "type": "collateral",
+    "text": "All Security furnished by the Borrower to the Bank in connection with the Facility shall remain a continuing security to the Bank and the same shall be binding upon the Borrower. The Borrower agrees that the Security shall not be discharged/released by intermediate payment by the Borrower or any settlement of accounts by the Borrower till such time as all the Borrower’s Dues are fully paid to the satisfaction of the Bank and the Bank consents to give a discharge/ release in respect of the Security in writing to the Borrower.",
+    "percent": null,
+    "amount_inr": null,
+    "duration_months": null,
+    "duration_days": null,
+    "applies_to": "Security",
+    "page": 4,
+    "bbox": [
+     0.13588234941176472,
+     0.30062980939393935,
+     0.48890388313725486,
+     0.3963403972727273
+    ],
+    "region": [
+     0.13088234941176471,
+     0.29562980939393935,
+     0.49390388313725486,
+     0.4013403972727273
+    ],
+    "confidence": 0.9668,
+    "exposure_inr": 0,
+    "formula": "the asset you pledge can be taken if you default",
+    "assumptions": [],
+    "bucket": "rejection_risk",
+    "trigger": "asset pledged",
+    "what_to_do": null
+   },
+   {
+    "id": "c18",
+    "number": "6.5.",
+    "title": "Additional Security",
+    "type": "collateral",
+    "text": "The Security shall be in addition to and not in derogation of any other security, which the Bank may at any time hold in respect of the Borrower’s Dues and shall be available to the Bank until all accounts between the Bank and the Borrower in respect of the Facility are ultimately settled.",
+    "percent": null,
+    "amount_inr": null,
+    "duration_months": null,
+    "duration_days": null,
+    "applies_to": "Security",
+    "page": 4,
+    "bbox": null,
+    "region": null,
+    "confidence": 0.286,
+    "exposure_inr": 0,
+    "formula": "the asset you pledge can be taken if you default",
+    "assumptions": [],
+    "bucket": "rejection_risk",
+    "trigger": "asset pledged",
+    "what_to_do": null
+   },
+   {
+    "id": "c21",
+    "number": "7.10.",
+    "title": "Inspection and Audit",
+    "type": "entry_rights",
+    "text": "The Borrower hereby agrees and authorizes the Bank and/or its regulator(s) or any third parties appointed by the Bank and/or its regulator(s) to inspect the Borrower’s premises and/or books of accounts and the said Property. The Borrower shall reimburse all costs and expenses incurred by the Bank, its regulator(s), third parties appointed by the Bank or its regulator(s) for such purposes.",
+    "percent": null,
+    "amount_inr": null,
+    "duration_months": null,
+    "duration_days": null,
+    "applies_to": "premises, books of accounts, and Property",
+    "page": 4,
+    "bbox": [
+     0.5513725650980392,
+     0.38320554878787877,
+     0.9048969450980391,
+     0.46906768818181815
+    ],
+    "region": [
+     0.5463725650980392,
+     0.37820554878787876,
+     0.9099180337254902,
+     0.47406768818181816
+    ],
+    "confidence": 0.286,
+    "exposure_inr": 0,
+    "formula": "the landlord can enter the premises",
+    "assumptions": [],
+    "bucket": "rejection_risk",
+    "trigger": "the landlord can enter the premises",
+    "what_to_do": null
+   },
+   {
+    "id": "c25",
+    "number": "7.15.",
+    "title": "Insurance",
+    "type": "insurance_bundling",
+    "text": "The Borrower shall ensure that the Property is always, insured against fire, earthquake, flood, storm, tempest or typhoon and other hazards, as may be required by the Bank, with the Bank being made the sole beneficiary under the policy/ies, for a value as required by the Bank and produce evidence thereof to the Bank from time to time and wherever called upon to do so. While any moneys are due or outstanding under this agreement the Borrower shall ensure that the insurance policy/ies wherein the Bank is sole beneficiary are valid, subsisting and operative by complying with the terms of issue of such insurance policy/ies including the timely payment of the premium for such policy/ies and agree to produce the necessary proof/receipts of such validity/subsistence to the bank whenever required",
+    "percent": null,
+    "amount_inr": null,
+    "duration_months": null,
+    "duration_days": null,
+    "applies_to": "Property insurance",
+    "page": 4,
+    "bbox": [
+     0.5513725650980392,
+     0.7209328357575758,
+     0.9049036858823529,
+     0.8649767372727273
+    ],
+    "region": [
+     0.5463725650980392,
+     0.7159328357575758,
+     0.9099036858823529,
+     0.8699767372727273
+    ],
+    "confidence": 0.9208,
+    "exposure_inr": 0,
+    "formula": "a policy sold alongside the loan adds a premium you did not ask for",
+    "assumptions": [],
+    "bucket": "rejection_risk",
+    "trigger": "insurance sold with the loan",
+    "what_to_do": "Ask for the loan without the policy, and get the refusal in writing if they insist."
+   },
+   {
+    "id": "c27",
+    "number": "(ii)",
+    "title": "Insurance charges",
+    "type": "insurance_bundling",
+    "text": "Insurance charges One-Time",
+    "percent": null,
+    "amount_inr": null,
+    "duration_months": null,
+    "duration_days": null,
+    "applies_to": "One-Time",
+    "page": 5,
+    "bbox": [
+     0.10199537490196078,
+     0.6139597087878788,
+     0.6083948035294118,
+     0.6292730193939393
+    ],
+    "region": [
+     0.09693138061568628,
+     0.6089597087878788,
+     0.6134587978156862,
+     0.6342730193939393
+    ],
+    "confidence": 0.9208,
+    "exposure_inr": 0,
+    "formula": "a policy sold alongside the loan adds a premium you did not ask for",
+    "assumptions": [],
+    "bucket": "rejection_risk",
+    "trigger": "insurance sold with the loan",
+    "what_to_do": "Ask for the loan without the policy, and get the refusal in writing if they insist."
+   }
+  ],
+  "total_every_claim_inr": 39450,
+  "total_income_at_risk_inr": 0,
+  "top_ids": [
+   "c30",
+   "c34",
+   "c35"
+  ],
+  "red_flags": [
+   {
+    "clause_id": "c34",
+    "page": 6,
+    "type": "prepayment_penalty",
+    "label": "a charge for paying the loan off early",
+    "exposure_inr": 10000
+   },
+   {
+    "clause_id": "c25",
+    "page": 4,
+    "type": "insurance_bundling",
+    "label": "insurance bundled into the loan",
+    "exposure_inr": 0
+   },
+   {
+    "clause_id": "c27",
+    "page": 5,
+    "type": "insurance_bundling",
+    "label": "insurance bundled into the loan",
+    "exposure_inr": 0
+   },
+   {
+    "clause_id": "c14",
+    "page": 4,
+    "type": "collateral",
+    "label": "collateral pledged",
+    "exposure_inr": 0
+   },
+   {
+    "clause_id": "c15",
+    "page": 4,
+    "type": "collateral",
+    "label": "collateral pledged",
+    "exposure_inr": 0
+   },
+   {
+    "clause_id": "c17",
+    "page": 4,
+    "type": "collateral",
+    "label": "collateral pledged",
+    "exposure_inr": 0
+   },
+   {
+    "clause_id": "c18",
+    "page": 4,
+    "type": "collateral",
+    "label": "collateral pledged",
+    "exposure_inr": 0
+   }
+  ],
+  "red_flag_score": 38,
+  "checks_run": 21,
+  "taxonomy": [
+   "processing_fee",
+   "prepayment_penalty",
+   "penal_interest",
+   "late_fee",
+   "insurance_bundling",
+   "ltv_cap",
+   "collateral",
+   "interest_rate",
+   "premium_or_fee",
+   "penalty",
+   "exclusion"
+  ],
+  "context": {
+   "monthly_rent_inr": null,
+   "monthly_salary_inr": null,
+   "principal_inr": null,
+   "tenure_months": null
+  },
+  "scenario": {
+   "key": "loan",
+   "side": "borrower",
+   "available": false,
+   "note": "This agreement does not print the loan amount, the term and the rate together, so the real cost of credit cannot be computed here. The charges it does state are below, each with the page it came from.",
+   "lines": [
+    {
+     "label": "penal_interest",
+     "value": "₹10,000",
+     "detail": "page 5 · Penal charges, if any, in case of delayed payment"
+    },
+    {
+     "label": "Fee or charge",
+     "value": "₹10,000",
+     "detail": "page 6 · Charges for switching of loans from floating to fixed rate and vice versa"
+    },
+    {
+     "label": "Fee or charge",
+     "value": "₹10,000",
+     "detail": "page 6 · Rate Switch / Change Charges"
+    },
+    {
+     "label": "Penalty",
+     "value": "₹5,000",
+     "detail": "page 5 · Non-submission of post disbursement documents fee"
+    },
+    {
+     "label": "Fee or charge",
+     "value": "₹2,000",
+     "detail": "page 6 · Loan cancellation/Rebooking"
+    },
+    {
+     "label": "Late fee",
+     "value": "₹600",
+     "detail": "page 2 · EMI Overdue Charges"
+    },
+    {
+     "label": "Late fee",
+     "value": "₹500",
+     "detail": "page 2 · REPAYMENT"
+    },
+    {
+     "label": "Penalty",
+     "value": "₹500",
+     "detail": "page 5 · Cheque / ECS / NACH Dishonour"
+    },
+    {
+     "label": "Penalty",
+     "value": "₹500",
+     "detail": "page 5 · Charges for non-collection of property documents"
+    },
+    {
+     "label": "Fee or charge",
+     "value": "₹500",
+     "detail": "page 6 · Repayment Mode Swap Changes"
+    },
+    {
+     "label": "Fee or charge",
+     "value": "₹500",
+     "detail": "page 6 · Charges for List of Document"
+    },
+    {
+     "label": "Fee or charge",
+     "value": "₹500",
+     "detail": "page 6 · Documents Retrieval / Issuance of Photocopies of Property Documents"
+    },
+    {
+     "label": "Fee or charge",
+     "value": "₹500",
+     "detail": "page 6 · Field Collection Charges"
+    },
+    {
+     "label": "Fee or charge",
+     "value": "₹250",
+     "detail": "page 6 · Duplicate Interest Certificate (Provisional/Actual) Issuance Charges"
+    },
+    {
+     "label": "Fee or charge",
+     "value": "₹250",
+     "detail": "page 6 · Duplicate NOC/ No Due Certificate"
+    },
+    {
+     "label": "Fee or charge",
+     "value": "₹100",
+     "detail": "page 6 · CIBIL Report Charges"
+    },
+    {
+     "label": "Cost of paying it off early",
+     "value": "₹10,000",
+     "detail": "the prepayment or foreclosure charge as printed"
+    }
+   ]
+  }
+ },
+ "findings": [
+  {
+   "clause_id": "c30",
+   "why_it_costs": "यह खंड विलंब भुगतान पर ईएमआई राशि का 2% और कर जोड़कर दंड शुल्क लगाता है।",
+   "what_to_do": "हस्ताक्षर करने से पहले विलंब शुल्क दर की पुष्टि शेड्यूल I में करें।",
+   "derived": false
+  },
+  {
+   "clause_id": "c34",
+   "why_it_costs": "यह खंड निश्चित दर पर पूर्व भुगतान पर मूल राशि का 2% जुर्माना वसूलता है।",
+   "what_to_do": "पूर्व भुगतान से पहले बैंक से छूट या माफी की संभावना पूछें।",
+   "derived": false
+  },
+  {
+   "clause_id": "c35",
+   "why_it_costs": "यह खंड ऋण को फ्लोटिंग से निश्चित या विपरीत दर में बदलने पर 0.5% या ₹10,000 में से कम राशि लेता है।",
+   "what_to_do": "दर परिवर्तन से पहले कुल लागत की तुलना लिखित में लें।",
+   "derived": false
+  },
+  {
+   "clause_id": "c43",
+   "why_it_costs": "यह खंड दर स्विच या परिवर्तन पर मूल बकाया का 0.5% या ₹10,000 में से कम राशि जोड़ता है।",
+   "what_to_do": "स्विच शुल्क की सीमा लिखित रूप में मांगें।",
+   "derived": false
+  },
+  {
+   "clause_id": "c33",
+   "why_it_costs": "यह खंड दस्तावेज़ जमा न करने पर 3000 या 5000 रुपये मासिक शुल्क लगाता है।",
+   "what_to_do": "दस्तावेज़ जमा करने की अंतिम तिथि और शुल्क संरचना की जाँच करें।",
+   "derived": false
+  },
+  {
+   "clause_id": "c40",
+   "why_it_costs": "यह खंड ऋण रद्दीकरण या पुनर्निर्धारण पर प्रति बार 2000 रुपये और कर जोड़ता है।",
+   "what_to_do": "रद्दीकरण शुल्क की गणना प्रति घटना के आधार पर सत्यापित करें।",
+   "derived": false
+  },
+  {
+   "clause_id": "c5",
+   "why_it_costs": "यह खंड डिफ़ॉल्ट पर शेड्यूल I से ईएमआई बकाया शुल्क दर लागू कर मूल राशि में जोड़ता है।",
+   "what_to_do": "शेड्यूल I में बकाया शुल्क दर की जाँच करें।",
+   "derived": false
+  },
+  {
+   "clause_id": "c12",
+   "why_it_costs": "यह खंड बाउंस चेक या निर्देश विफलता पर प्रति बार 500 रुपये अतिरिक्त शुल्क वसूलता है।",
+   "what_to_do": "भुगतान निर्देश विफलता शुल्क की पुष्टि शेड्यूल I में करें।",
+   "derived": false
+  }
+ ],
+ "verdict_hi": "आपका ऋण समझौता ऋण चुकाने पर जल्दी भुगतान की स्थिति में ₹10,000 का शुल्क लेता है। देरी से भुगतान पर दंड ब्याज के रूप में ₹10,000 देना पड़ सकता है। ऋण को फ्लोटिंग से फिक्स्ड दर में बदलने पर या उसके विपरीत ₹10,000 का शुल्क लग सकता है। इस अलग शर्त के कारण दावा सीधे तौर पर खारिज हो सकता है यदि निर्धारित दस्तावेज जमा नहीं किए गए। दावा करने से पहले सभी आवश्यक दस्तावेज और शुल्क की शर्तों की जाँच अवश्य करें।",
+ "verdict_source": "model",
+ "contradictions": [],
+ "audio": "/sample/loan.mp3"
+}

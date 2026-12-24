@@ -1,0 +1,225 @@
+// Stage 7: the spoken follow-up. The visitor asks a question out loud, the
+// answer comes back from the extracted clauses, cites the page it came from,
+// and is spoken in the same language as the verdict.
+//
+// The answer is not allowed to drift: the model may only use the clauses it is
+// given, must name the clause ids it used, and must say so when the document
+// does not cover the question. Any answer naming a clause that does not exist,
+// or a number that is not in the document or computed in code, is rejected.
+
+import { chatJSON, transcribe, speak } from '../../lib/sarvam.mjs';
+import { ANSWER_SCHEMA } from '../../lib/schema.mjs';
+import { askMessages, allowedNumbers, inventedNumbers } from '../../lib/verdict.mjs';
+import { languageFor, isLanguage, wrongScript, DEFAULT_LANGUAGE } from '../../lib/languages.mjs';
+import { canAsk, recordAsk } from '../../lib/budget.mjs';
+import { json, fail, sarvamFailure, visitorId } from '../../lib/http.mjs';
+
+const MAX_AUDIO = 4 * 1024 * 1024;
+
+function citations(analysis, ids) {
+  const byId = new Map(analysis.clauses.map((c) => [c.id, c]));
+  return ids
+    .map((id) => byId.get(id))
+    .filter(Boolean)
+    .map((c) => ({ clause_id: c.id, number: c.number || '', title: c.title, page: c.page, type: c.type }));
+}
+
+function cleanAnswer(text) {
+  return String(text || '')
+    .replace(/\s+/g, ' ')
+    .replace(/[*_#`]/g, '')
+    .trim();
+}
+
+export async function run(req) {
+  if (req.method !== 'POST') return fail(405, 'method', 'POST a question to this endpoint.');
+
+  const type = String(req.headers.get('content-type') || '');
+  let analysis = null;
+  let lang = DEFAULT_LANGUAGE;
+  let question = '';
+  let audio = null;
+  let audioMime = 'audio/webm';
+
+  if (type.startsWith('multipart/form-data')) {
+    let form;
+    try {
+      form = await req.formData();
+    } catch {
+      return fail(400, 'upload', 'Could not read the recording.');
+    }
+    try {
+      analysis = JSON.parse(String(form.get('analysis') || 'null'));
+    } catch {
+      return fail(400, 'body', 'The analysis was not valid JSON.');
+    }
+    lang = isLanguage(form.get('lang')) ? String(form.get('lang')) : DEFAULT_LANGUAGE;
+    question = String(form.get('question') || '').trim();
+    const file = form.get('audio');
+    if (file && typeof file !== 'string') {
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      if (bytes.byteLength > MAX_AUDIO) return fail(413, 'too_large', 'Keep the question under about a minute.');
+      audio = bytes;
+      audioMime = file.type || 'audio/webm';
+    }
+  } else {
+    let body;
+    try {
+      body = await req.json();
+    } catch {
+      return fail(400, 'body', 'Expected the analysis and a question as JSON.');
+    }
+    analysis = body?.analysis || null;
+    lang = isLanguage(body?.lang) ? body.lang : DEFAULT_LANGUAGE;
+    question = String(body?.question || '').trim();
+  }
+
+  if (!analysis?.clauses?.length) return fail(400, 'body', 'No clauses in the analysis.');
+  if (!audio && !question) return fail(400, 'question', 'Ask a question, either as audio or as text.');
+
+  const visitor = visitorId(req);
+  const gate = await canAsk(visitor);
+  if (!gate.ok) return fail(429, gate.reason, gate.message);
+
+  try {
+    // Speech in, text out.
+    if (audio) {
+      const t = await transcribe({ bytes: audio, mime: audioMime, language: lang });
+      question = t.transcript;
+      if (!question) {
+        return fail(422, 'no_speech', 'That recording did not come through as words. Try again, or type the question.');
+      }
+    }
+
+    const allowed = allowedNumbers(analysis);
+    let answer = '';
+    let ids = [];
+    let inDocument = true;
+    let note = null;
+
+    const ask = async (messages) =>
+      chatJSON({ messages, schema: ANSWER_SCHEMA, name: 'policy_answer', maxTokens: 700, temperature: 0.2 });
+
+    const accept = (data) => {
+      const text = cleanAnswer(data?.answer);
+      const known = Array.isArray(data?.clause_ids) ? data.clause_ids.filter((id) => analysis.clauses.some((c) => c.id === id)) : [];
+      const bad = inventedNumbers(text, allowed);
+      const drifted = text ? wrongScript(text, lang) : false;
+      return { text, known, bad, drifted, inDocument: data?.in_document !== false };
+    };
+
+    let result;
+    try {
+      result = accept((await ask(askMessages(analysis, question, lang))).data);
+    } catch (err) {
+      if (err?.code === 'credit_exhausted' || err?.code === 'auth' || err?.code === 'no_key') throw err;
+      note = 'The model could not answer, so the question was left unanswered rather than guessed at.';
+      result = { text: '', known: [], bad: [], inDocument: false };
+    }
+
+    if (result.text && (result.bad.length || result.drifted || !result.known.length) && result.inDocument) {
+      const retry = await ask([
+        ...askMessages(analysis, question, lang),
+        { role: 'assistant', content: JSON.stringify({ answer: result.text, clause_ids: result.known, in_document: true }) },
+        {
+          role: 'user',
+          content:
+            'Rewrite the answer using only these numbers: ' + [...allowed].join(', ') +
+            '. Name at least one clause_id from the supplied clauses. Do not calculate anything new. ' +
+            `Write every letter in ${languageFor(lang).script} script, with no other Indian language mixed in. ` +
+            `Write it in ${languageFor(lang).script} script, at most 90 words.`,
+        },
+      ]).catch(() => null);
+      if (retry) {
+        const second = accept(retry.data);
+        if (second.text && second.bad.length === 0 && second.known.length) result = second;
+      }
+    }
+
+    if (!result.text) {
+      answer = languageFor(lang).code === 'en-IN'
+        ? 'This document does not answer that question, so there is nothing here to quote for it.'
+        : null;
+      if (!answer) {
+        // Say it in the reader's language rather than leaving a blank.
+        const say = await chatJSON({
+          messages: [
+            {
+              role: 'system',
+              content:
+                'Write one short sentence saying the document does not answer the question, in the requested language ' +
+                'and script. No advice, no numbers.',
+            },
+            { role: 'user', content: JSON.stringify({ language: languageFor(lang).english, question }) },
+          ],
+          schema: {
+            type: 'object',
+            additionalProperties: false,
+            required: ['sentence'],
+            properties: { sentence: { type: 'string' } },
+          },
+          name: 'policy_answer_refusal',
+          maxTokens: 200,
+          temperature: 0.2,
+        }).catch(() => null);
+        answer = say?.data?.sentence ? cleanAnswer(say.data.sentence) : 'This document does not answer that question.';
+      }
+      ids = [];
+      inDocument = false;
+    } else {
+      answer = result.text;
+      ids = result.known;
+      inDocument = result.inDocument && result.known.length > 0;
+      if (result.bad.length) {
+        note = `An answer using figures that are not in the document (${result.bad.join(', ')}) was rejected.`;
+        answer = '';
+        inDocument = false;
+      }
+    }
+
+    await recordAsk(visitor);
+
+    let audioOut = null;
+    if (answer) {
+      try {
+        const spoken = await speak({ text: answer, language: lang, speaker: languageFor(lang).speaker });
+        audioOut = spoken.toString('base64');
+      } catch {
+        note = note || 'The answer is written here but the voice could not be recorded.';
+      }
+    }
+
+    return json({
+      question,
+      answer,
+      in_document: inDocument,
+      citations: citations(analysis, ids),
+      language: lang,
+      audio_base64: audioOut,
+      audio_mime: 'audio/mpeg',
+      note,
+    });
+  } catch (err) {
+    return sarvamFailure(err);
+  }
+}
+
+// Classic Netlify entry point.
+function toRequest(event) {
+  const qs = event.rawQuery ? `?${event.rawQuery}` : '';
+  const headers = new Headers();
+  for (const [k, v] of Object.entries(event.headers || {})) headers.set(k, v);
+  const init = { method: event.httpMethod, headers };
+  if (event.body && !['GET', 'HEAD'].includes(event.httpMethod)) {
+    init.body = event.isBase64Encoded ? Buffer.from(event.body, 'base64') : Buffer.from(event.body);
+  }
+  return new Request(`https://policy-decoder.local${event.path || '/'}${qs}`, init);
+}
+
+export async function handler(event) {
+  const res = await run(toRequest(event));
+  const buf = Buffer.from(await res.arrayBuffer());
+  const headers = {};
+  res.headers.forEach((v, k) => { headers[k] = v; });
+  return { statusCode: res.status, headers, body: buf.toString('base64'), isBase64Encoded: true };
+}

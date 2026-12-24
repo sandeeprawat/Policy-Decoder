@@ -12,19 +12,22 @@ import {
   inventedNumbers,
   keepKnownClauses,
   fillMissingFindings,
-  fallbackVerdictHindi,
+  fallbackVerdict,
 } from '../../lib/verdict.mjs';
+import { languageFor, isLanguage, wrongScript, DEFAULT_LANGUAGE } from '../../lib/languages.mjs';
 import { json, fail, sarvamFailure } from '../../lib/http.mjs';
 
 
 export async function run(req) {
   if (req.method !== 'POST') return fail(405, 'method', 'POST the analysis to this endpoint.');
-  let analysis;
+  let body;
   try {
-    analysis = await req.json();
+    body = await req.json();
   } catch {
     return fail(400, 'body', 'Expected the analysis as JSON.');
   }
+  const analysis = body?.analysis || body;
+  const lang = isLanguage(body?.lang) ? body.lang : DEFAULT_LANGUAGE;
   if (!analysis?.clauses?.length) return fail(400, 'body', 'No clauses in the analysis.');
 
   const allowed = allowedNumbers(analysis);
@@ -33,7 +36,7 @@ export async function run(req) {
     // Findings.
     let findings = [];
     try {
-      const f = await chatJSON({ messages: findingsMessages(analysis), schema: FINDINGS_SCHEMA, name: 'policy_findings' });
+      const f = await chatJSON({ messages: findingsMessages(analysis, lang), schema: FINDINGS_SCHEMA, name: 'policy_findings' });
       findings = keepKnownClauses(f.data?.findings, analysis, allowed);
     } catch (err) {
       if (err?.code === 'credit_exhausted' || err?.code === 'auth' || err?.code === 'no_key') throw err;
@@ -47,15 +50,21 @@ export async function run(req) {
     let note = null;
     try {
       const s = await chatJSON({
-        messages: scriptMessages(analysis),
+        messages: scriptMessages(analysis, lang),
         schema: SCRIPT_SCHEMA,
         name: 'policy_script',
         maxTokens: 900,
         temperature: 0.4,
       });
       verdict = String(s.data?.verdict_hi || '').replace(/\b(\w+)\s+\1\b/gi, '$1').replace(/\s+/g, ' ').trim();
+      // A script that drifted is as wrong as an invented number: it would be
+      // read aloud in a language the reader did not pick.
+      if (verdict && wrongScript(verdict, lang)) {
+        note = 'The script came back in the wrong script, so it was rewritten.';
+        verdict = '';
+      }
       let bad = inventedNumbers(verdict, allowed);
-      if (bad.length) {
+      if (bad.length || !verdict) {
         const retry = await chatJSON({
           messages: [
             ...scriptMessages(analysis),
@@ -89,9 +98,9 @@ export async function run(req) {
     }
 
     if (!verdict) {
-      return json({ findings, verdict_hi: fallbackVerdictHindi(analysis), source: 'fallback', note });
+      return json({ findings, verdict_hi: fallbackVerdict(analysis, lang), language: lang, source: 'fallback', note });
     }
-    return json({ findings, verdict_hi: verdict, source: 'model', note });
+    return json({ findings, verdict_hi: verdict, language: lang, source: 'model', note });
   } catch (err) {
     return sarvamFailure(err);
   }

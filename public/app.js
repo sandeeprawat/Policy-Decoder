@@ -30,6 +30,10 @@ const state = {
   pdfDoc: null,
   pageNum: 1,
   docType: '', // '' means detect it from the pages
+  lang: 'hi-IN',
+  languages: [{ code: 'hi-IN', name: 'हिन्दी', english: 'Hindi' }],
+  recorder: null,
+  chunks: [],
   data: null, // { analysis, findings, verdict_hi, verdict_source, contradictions, audio, source }
   selected: null,
   audioUrl: null,
@@ -153,6 +157,7 @@ function renderAll(data) {
   $('results').hidden = false;
   $('error').hidden = true;
   renderSummary();
+  renderScenario();
   renderVerdict();
   renderFindings();
   renderFlags();
@@ -163,6 +168,8 @@ function renderAll(data) {
     state.audioUrl = data.audio;
     $('verdict-audio').src = data.audio;
   }
+  // The stored sample costs nothing, so the live question path stays off for it.
+  $('ask-card').hidden = Boolean(data.source);
   const first = data.analysis.clauses.find((c) => c.exposure_inr > 0) || data.analysis.clauses[0];
   if (first) focusClause(first.id);
 }
@@ -195,9 +202,39 @@ function renderSummary() {
   `;
 }
 
+function renderScenario() {
+  const a = state.data.analysis;
+  const s = a.scenario;
+  const card = $('scenario-card');
+  if (!s) {
+    card.hidden = true;
+    return;
+  }
+  card.hidden = false;
+  $('scenario-title').textContent = s.key === 'rental_agreement' ? 'What this tenancy costs you' : 'What this loan really costs';
+  $('scenario-headline').textContent = s.available ? `${s.headline_label}: ${inr(s.headline_inr)}` : '';
+  $('scenario-lines').innerHTML = s.lines
+    .map(
+      (l) => `<div class="scenario-line">
+        <div class="k">${escapeHtml(l.label)}</div>
+        <div class="v">${escapeHtml(l.value)}<span class="d">${escapeHtml(l.detail || '')}</span></div>
+      </div>`
+    )
+    .join('');
+  const note = $('scenario-note');
+  if (s.note) {
+    note.hidden = false;
+    note.textContent = s.note;
+  } else {
+    note.hidden = true;
+  }
+}
+
 function renderVerdict() {
   const d = state.data;
   $('verdict-text').textContent = d.verdict_hi || '';
+  const L = state.languages.find((l) => l.code === (d.language || state.lang));
+  if (L) $('verdict-lang').textContent = L.name;
   const tag = $('verdict-source');
   tag.textContent = d.verdict_source === 'fallback' ? 'composed in code' : 'written by Sarvam 105B';
   tag.className = `tag ${d.verdict_source === 'fallback' ? 'fallback' : 'model'}`;
@@ -353,17 +390,18 @@ function renderMethod() {
 
 /* ---------- flows ---------- */
 
-async function loadSample() {
+async function loadSample(name = 'rental') {
   $('error').hidden = true;
   $('progress').hidden = true;
   try {
-    const data = await fetch('/sample/sample.json').then((r) => {
+    const picked = SAMPLES[name] || SAMPLES.rental;
+    const data = await fetch(picked.json).then((r) => {
       if (!r.ok) throw new Error('The sample data did not load.');
       return r.json();
     });
     data.verdict_source = data.verdict_source || 'model';
-    data.audio = data.source ? '/sample/verdict.mp3' : data.audio || null;
-    await loadPdf('/sample/specimen.pdf');
+    data.audio = data.audio || null;
+    await loadPdf(picked.pdf);
     renderAll(data);
     stepsDoneThrough('voice');
   } catch (err) {
@@ -424,7 +462,7 @@ async function runLive(file) {
       api('/api/verdict', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify(analysis),
+        body: JSON.stringify({ analysis, lang: state.lang }),
       }).catch((e) => ({ findings: [], verdict_hi: '', source: 'fallback', note: e.message })),
       api('/api/contradictions', {
         method: 'POST',
@@ -441,7 +479,7 @@ async function runLive(file) {
       const res = await fetch('/api/voice', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ text: verdict.verdict_hi }),
+        body: JSON.stringify({ text: verdict.verdict_hi, lang: state.lang }),
       });
       if (res.ok) audio = URL.createObjectURL(await res.blob());
     } catch {
@@ -478,8 +516,15 @@ function escapeHtml(value) {
     .replace(/"/g, '&quot;');
 }
 
-$('try-sample').addEventListener('click', loadSample);
-$('error-sample').addEventListener('click', loadSample);
+const SAMPLES = {
+  rental: { json: '/sample/rental.json', pdf: '/sample/rental.pdf' },
+  loan: { json: '/sample/loan.json', pdf: '/sample/loan.pdf' },
+  insurance: { json: '/sample/sample.json', pdf: '/sample/specimen.pdf' },
+};
+document.querySelectorAll('[data-sample]').forEach((b) => {
+  b.addEventListener('click', () => loadSample(b.dataset.sample));
+});
+$('error-sample').addEventListener('click', () => loadSample('rental'));
 $('file-input').addEventListener('change', (e) => {
   const file = e.target.files?.[0];
   if (file) runLive(file);
@@ -543,9 +588,111 @@ document.querySelectorAll('#doc-types .chip').forEach((chip) => {
     if (dr && cfg.daily_runs) dr.textContent = word(cfg.daily_runs);
     const db = $('daily-budget-copy');
     if (db && cfg.budget_inr) db.textContent = word(cfg.budget_inr);
+    if (Array.isArray(cfg.languages) && cfg.languages.length) {
+      state.languages = cfg.languages;
+      const sel = $('lang');
+      sel.innerHTML = cfg.languages
+        .map((l) => `<option value="${escapeHtml(l.code)}">${escapeHtml(l.name)} · ${escapeHtml(l.english)}</option>`)
+        .join('');
+      sel.value = state.lang;
+      sel.addEventListener('change', () => {
+        state.lang = sel.value;
+        const L = state.languages.find((l) => l.code === state.lang);
+        if (L) $('verdict-lang').textContent = L.name;
+        const al = $('ask-lang');
+        if (al) al.textContent = L ? `in ${L.english}` : '';
+      });
+      const L = cfg.languages.find((l) => l.code === state.lang);
+      if (L) {
+        $('verdict-lang').textContent = L.name;
+        $('ask-lang').textContent = `in ${L.english}`;
+      }
+    }
     const meta = $('upload-meta');
     if (meta) meta.textContent = `PDF, up to ${n} page${n === 1 ? '' : 's'}, ${Math.round((cfg.max_bytes || 6291456) / 1048576)} MB.`;
   } catch {
     /* the static copy already states the conservative limit */
   }
 })();
+
+
+/* ---------- ask a question about this document ---------- */
+
+function askStatus(text) {
+  $('ask-status').textContent = text || '';
+}
+
+function renderAnswer(res) {
+  const box = $('ask-answer');
+  box.hidden = false;
+  $('ask-answer-text').textContent = res.answer || '';
+  $('ask-citations').innerHTML = (res.citations || [])
+    .map((c) => `<span class="ask-cite">page ${c.page}${c.number ? ` · clause ${escapeHtml(String(c.number))}` : ''} · ${escapeHtml(c.title)}</span>`)
+    .join('');
+  if (res.audio_base64) {
+    const bytes = Uint8Array.from(atob(res.audio_base64), (ch) => ch.charCodeAt(0));
+    const blob = new Blob([bytes], { type: res.audio_mime || 'audio/mpeg' });
+    $('ask-audio').src = URL.createObjectURL(blob);
+  } else {
+    $('ask-audio').removeAttribute('src');
+  }
+  if (res.note) askStatus(res.note);
+  else if (!res.in_document) askStatus('The document does not answer that, so no clause is cited.');
+  else askStatus('');
+}
+
+async function sendQuestion({ audio } = {}) {
+  const analysis = state.data?.analysis;
+  if (!analysis) return;
+  const typed = $('ask-text').value.trim();
+  if (!audio && !typed) {
+    askStatus('Ask out loud, or type the question.');
+    return;
+  }
+  askStatus('Listening to the clauses…');
+  const form = new FormData();
+  form.append('analysis', JSON.stringify(analysis));
+  form.append('lang', state.lang);
+  if (typed) form.append('question', typed);
+  if (audio) form.append('audio', audio, 'question.webm');
+  try {
+    const res = await api('/api/ask', { method: 'POST', body: form });
+    renderAnswer(res);
+  } catch (err) {
+    askStatus(err.message);
+  }
+}
+
+$('ask-send').addEventListener('click', () => sendQuestion({}));
+$('ask-text').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') sendQuestion({});
+});
+
+$('ask-record').addEventListener('click', async () => {
+  const btn = $('ask-record');
+  if (state.recorder && state.recorder.state === 'recording') {
+    state.recorder.stop();
+    return;
+  }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    state.chunks = [];
+    const rec = new MediaRecorder(stream);
+    state.recorder = rec;
+    rec.ondataavailable = (e) => e.data.size && state.chunks.push(e.data);
+    rec.onstop = async () => {
+      stream.getTracks().forEach((tr) => tr.stop());
+      btn.textContent = 'Ask a question';
+      const blob = new Blob(state.chunks, { type: 'audio/webm' });
+      if (blob.size > 0) await sendQuestion({ audio: blob });
+    };
+    rec.start();
+    btn.textContent = 'Stop and send';
+    askStatus('Recording. Ask your question, then stop.');
+    setTimeout(() => {
+      if (rec.state === 'recording') rec.stop();
+    }, 20000);
+  } catch {
+    askStatus('The microphone is not available in this browser, so type the question instead.');
+  }
+});

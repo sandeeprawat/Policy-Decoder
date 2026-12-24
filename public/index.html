@@ -22,10 +22,10 @@
   <section class="hero" id="hero">
     <h1>The clauses that cost you money, pinned to the page.</h1>
     <p class="lede">
-      Upload a rental agreement, a loan paper, a job offer or an insurance policy. Policy Decoder pulls out every
-      clause that can cost you money or tie your hands — deposit, notice period, lock-in, processing fee, bond,
-      non-compete, co-payment, sub-limits — prices each one in rupees, flags what is unusual for that kind of
-      document, and reads you a thirty-second verdict in Hindi.
+      Upload a rental agreement or a loan agreement. Policy Decoder reads it from your side of the table — tenant or
+      borrower — pulls out every clause that can cost you money, prices each one in rupees with the formula shown,
+      and reads you a verdict in the language you pick, then answers your questions about it out loud. Insurance
+      policies and job offers still work the same way.
     </p>
     <div class="doc-types" id="doc-types" role="group" aria-label="What kind of document is this?">
       <span class="doc-types-label">What are you looking at?</span>
@@ -36,14 +36,22 @@
       <button class="chip" type="button" data-type="job_offer" aria-pressed="false">Job offer</button>
       <span class="doc-types-hint" id="doc-types-hint">Pick one and it wins over the automatic read. Leave it on detect and the app works it out from the pages.</span>
     </div>
+    <div class="lang-row">
+      <label class="doc-types-label" for="lang">Verdict language</label>
+      <select class="field lang-select" id="lang" aria-label="Verdict language"></select>
+      <span class="doc-types-hint">The verdict and the headline findings are written and spoken in this language. The clauses and the rupee figures do not change.</span>
+    </div>
     <div class="hero-actions">
-      <button class="btn primary" id="try-sample">Try the sample policy</button>
+      <button class="btn primary" id="try-sample" data-sample="rental">See a rental agreement worked</button>
+      <button class="btn ghost" id="try-loan" data-sample="loan">See a loan agreement worked</button>
+      <button class="btn ghost" id="try-insurance" data-sample="insurance">Insurance policy</button>
       <label class="btn ghost" for="file-input">Upload your document</label>
       <input id="file-input" type="file" accept="application/pdf" hidden />
     </div>
     <p class="fineprint">
-      The sample is the IRDAI-published Arogya Sanjeevani wording (eight pages of it), worked once and stored, so it
-      costs nothing to run and always works. A live upload calls Sarvam Document AI, Sarvam 105B and Bulbul, which are
+      The worked examples are real public documents - a residential rental agreement and a home loan agreement - read
+      once and stored, so they cost nothing to open and always work. The insurance example is the IRDAI-published
+      Arogya Sanjeevani wording. A live upload calls Sarvam Document AI, Sarvam 105B and Bulbul, which are
       billed per page against this deployment's credit, so it is rationed: up to <span id="max-pages-copy">six</span>
       pages a document, <span id="visitor-limit-copy">three</span> runs per visitor a day, and
       <span id="daily-runs-copy">fifteen</span> runs or ₹<span id="daily-budget-copy">ninety</span> for the whole site
@@ -90,12 +98,40 @@
       <div class="col-main">
         <article class="card verdict">
           <div class="card-head">
-            <h2>Spoken verdict <span class="hi">हिंदी में</span></h2>
+            <h2>Spoken verdict <span class="hi" id="verdict-lang">हिंदी में</span></h2>
             <span class="tag" id="verdict-source"></span>
           </div>
           <audio id="verdict-audio" controls preload="metadata"></audio>
           <p class="verdict-text" id="verdict-text"></p>
           <p class="verdict-note" id="verdict-note" hidden></p>
+        </article>
+
+        <article class="card" id="scenario-card" hidden>
+          <div class="card-head">
+            <h2 id="scenario-title">What this means for you</h2>
+            <span class="muted" id="scenario-headline"></span>
+          </div>
+          <div id="scenario-lines" class="scenario-lines"></div>
+          <p class="verdict-note" id="scenario-note" hidden></p>
+        </article>
+
+        <article class="card" id="ask-card" hidden>
+          <div class="card-head">
+            <h2>Ask about this document</h2>
+            <span class="muted" id="ask-lang"></span>
+          </div>
+          <p class="muted" id="ask-hint">Ask out loud, in the same language. The answer is built from the clauses above and every sentence cites the page it came from.</p>
+          <div class="ask-row">
+            <button class="btn" id="ask-record" type="button">Ask a question</button>
+            <input class="field" id="ask-text" type="text" placeholder="or type the question here" />
+            <button class="btn ghost" id="ask-send" type="button">Send</button>
+          </div>
+          <p class="muted" id="ask-status"></p>
+          <div id="ask-answer" hidden>
+            <audio id="ask-audio" controls preload="metadata"></audio>
+            <p class="verdict-text" id="ask-answer-text"></p>
+            <div id="ask-citations" class="ask-cites"></div>
+          </div>
         </article>
 
         <article class="card">

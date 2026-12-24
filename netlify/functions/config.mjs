@@ -2,10 +2,11 @@
 // from this, so it cannot drift away from what the deployment actually does.
 
 import {
-  MAX_PAGES, PAGE_CAP, BUDGET_LIMIT_INR, DAILY_RUNS, VISITOR_RUNS_PER_DAY,
+  MAX_PAGES, PAGE_CAP, BUDGET_LIMIT_INR, DAILY_RUNS, VISITOR_RUNS_PER_DAY, VISITOR_ASKS_PER_DAY,
   EXTRACT_INR_PER_PAGE, TAIL_INR, budgetState, ledgerKind,
 } from '../../lib/budget.mjs';
 import { json, visitorId } from '../../lib/http.mjs';
+import { LANGUAGES, DEFAULT_LANGUAGE } from '../../lib/languages.mjs';
 
 export async function run(req) {
   const visitor = req ? visitorId(req) : null;
@@ -24,6 +25,9 @@ export async function run(req) {
     visitor_limit: VISITOR_RUNS_PER_DAY,
     visitor_runs_today: state.visitor_runs,
     ledger,
+    languages: LANGUAGES.map((l) => ({ code: l.code, name: l.name, english: l.english })),
+    default_language: DEFAULT_LANGUAGE,
+    visitor_asks_per_day: VISITOR_ASKS_PER_DAY,
   });
 }
 
