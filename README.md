@@ -1,8 +1,18 @@
 # Policy Decoder
 
-**Live app: https://policy-decoder-psi.vercel.app**
+**Live app: https://policy-decoder-psi.vercel.app** · **Two-minute demo: https://drive.google.com/file/d/1M2u5_eQ60bAxTaLnlEZGwpAUNg69Ff1U/view**
 
-The demo door is open on purpose: the login page prints its own username and password, and one click takes you in.
+![A finished analysis: the spoken verdict, the clause pinned to its page, and what the tenancy costs](docs/screenshot.png)
+
+You are about to sign a rental agreement or a loan paper. Policy Decoder reads it from your side of the table,
+pins every clause that can cost you money to the page it is on, prices each one in rupees with the arithmetic shown,
+and reads you a verdict in your language, then answers your questions about it out loud.
+
+**Try it in a minute, as a judge would:** open the live link, click Enter on the login page (it prints its own
+password), leave the document type on "Detect it for me", and press **Upload your document** on the worked rental
+agreement. About twenty seconds later you get the verdict audio, the clause cards with page anchors, the dates you
+cannot miss, and four questions to tap. Switch the language to தமிழ் and run it again to hear the same document in
+Tamil. Nothing is mocked in that path: Document AI extracts, Sarvam 105B writes, Bulbul speaks.
 
 ### Sarvam products used in one run
 
