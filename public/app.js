@@ -38,6 +38,7 @@ const state = {
   selected: null,
   audioUrl: null,
   shared: false, // this view was opened from a share link
+  shareLink: null,
 };
 
 /* ---------- progress ---------- */
@@ -319,10 +320,72 @@ function renderShare() {
   const bar = $('share-bar');
   if (!bar) return;
   bar.hidden = false;
+  state.shareLink = null;
+  $('share-wa').hidden = false;
   const d = state.data;
   $('share-note').textContent = d?.source
     ? 'A link anyone can open. This one is the worked sample, so it carries no document of yours.'
     : 'A link anyone can open. It carries the clauses, the rupee figures, the verdict and the audio, and it costs nothing to open.';
+}
+
+function whatsappMessage(link) {
+  const a = state.data?.analysis;
+  const kind = a?.document?.type_label || 'document';
+  const top = a?.clauses?.find((c) => c.exposure_inr > 0);
+  const bits = [`Policy Decoder read this ${kind.toLowerCase()} and pinned every clause that costs money to its page.`];
+  if (top) bits.push(`Biggest one: ${top.title}${top.number ? ` (clause ${top.number})` : ''} on page ${top.page}, about ${inr(top.exposure_inr)}.`);
+  bits.push('Open it here, no sign-up:');
+  return `${bits.join(' ')}\n${link}`;
+}
+
+async function shareToWhatsApp() {
+  const wa = $('share-wa');
+  const label = wa.textContent;
+  wa.textContent = 'Making the link…';
+  try {
+    const link = await ensureShareLink();
+    if (!link) throw new Error('the link could not be made');
+    window.open(`https://wa.me/?text=${encodeURIComponent(whatsappMessage(link))}`, '_blank', 'noopener');
+    wa.textContent = 'WhatsApp opened';
+  } catch (err) {
+    wa.textContent = 'Try again';
+    $('share-note').textContent = err.message || 'WhatsApp could not be opened.';
+  } finally {
+    setTimeout(() => { wa.textContent = label; }, 6000);
+  }
+}
+
+async function ensureShareLink() {
+  if (state.shareLink) return state.shareLink;
+  const d = state.data;
+  if (!d) return null;
+  const res = await api('/api/share', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({
+      analysis: d.analysis,
+      findings: d.findings,
+      verdict_hi: d.verdict_hi,
+      verdict_source: d.verdict_source,
+      verdict_note: d.verdict_note,
+      contradictions: d.contradictions,
+      lang: state.lang,
+      audio_base64: await audioBase64(),
+    }),
+  });
+  state.shareLink = `${location.origin}/?share=${encodeURIComponent(res.id)}`;
+  return state.shareLink;
+}
+
+async function audioBase64() {
+  const src = $('verdict-audio')?.src || '';
+  if (!src.startsWith('blob:')) return null;
+  try {
+    const buf = await (await fetch(src)).arrayBuffer();
+    return buf.byteLength < 900 * 1024 ? base64FromBuffer(buf) : null;
+  } catch {
+    return null;
+  }
 }
 
 async function makeShareLink() {
@@ -332,27 +395,9 @@ async function makeShareLink() {
   btn.disabled = true;
   btn.textContent = 'Making the link…';
   try {
-    let audio_base64 = null;
-    const src = $('verdict-audio')?.src || '';
-    if (src.startsWith('blob:')) {
-      const buf = await (await fetch(src)).arrayBuffer();
-      if (buf.byteLength < 900 * 1024) audio_base64 = base64FromBuffer(buf);
-    }
-    const res = await api('/api/share', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({
-        analysis: d.analysis,
-        findings: d.findings,
-        verdict_hi: d.verdict_hi,
-        verdict_source: d.verdict_source,
-        verdict_note: d.verdict_note,
-        contradictions: d.contradictions,
-        lang: state.lang,
-        audio_base64,
-      }),
-    });
-    const link = `${location.origin}/?share=${encodeURIComponent(res.id)}`;
+    const link = await ensureShareLink();
+    if (!link) throw new Error('the link could not be made');
+    $('share-wa').hidden = false;
     const field = $('share-url');
     field.hidden = false;
     field.value = link;
@@ -858,6 +903,7 @@ async function sendQuestion({ audio } = {}) {
 }
 
 $('share-btn')?.addEventListener('click', makeShareLink);
+$('share-wa')?.addEventListener('click', shareToWhatsApp);
 $('dates-target')?.addEventListener('change', () => {
   if (state.data) renderDates();
 });
@@ -930,6 +976,7 @@ async function openShared(shareId) {
       ? `Made on ${when}. Nothing is recomputed here: this is the copy that was shared, so opening it costs nothing.`
       : 'Nothing is recomputed here: this is the copy that was shared.';
     $('share-btn').hidden = true;
+    $('share-wa').hidden = true;
     // Nothing to show in the viewer: the document itself was never shared.
     const viewer = document.querySelector('.viewer');
     if (viewer) viewer.hidden = true;
