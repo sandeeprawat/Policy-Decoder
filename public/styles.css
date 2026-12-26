@@ -282,3 +282,11 @@ html, body {
 .top-link { color: inherit; text-decoration: none; border-bottom: 1px solid currentColor; opacity: 0.85; }
 .top-link:hover { opacity: 1; }
 .kicker { margin: 0 0 0.4rem; font-size: 0.85rem; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.75; }
+
+/* On a phone the header only has room for the brand and the two links; the
+   stack line moves out of the way rather than pushing the brand onto two lines. */
+@media (max-width: 640px) {
+  .top-stack { display: none; }
+  .brand-text { white-space: nowrap; }
+  .top-inner { row-gap: 0.35rem; }
+}
