@@ -5,7 +5,8 @@
 import { chatJSON } from '../../lib/sarvam.mjs';
 import { CONTRADICTION_SCHEMA } from '../../lib/schema.mjs';
 import { contradictionMessages, keepKnownContradictions } from '../../lib/verdict.mjs';
-import { json, fail, sarvamFailure } from '../../lib/http.mjs';
+import { canModelCall, recordModelCall } from '../../lib/budget.mjs';
+import { json, fail, sarvamFailure, visitorId } from '../../lib/http.mjs';
 
 
 export async function run(req) {
@@ -17,6 +18,11 @@ export async function run(req) {
     return fail(400, 'body', 'Expected the analysis as JSON.');
   }
   if (!analysis?.clauses?.length) return fail(400, 'body', 'No clauses in the analysis.');
+
+  const visitor = visitorId(req);
+  const gate = await canModelCall(visitor);
+  if (!gate.ok) return fail(429, gate.reason, gate.message);
+  await recordModelCall(visitor);
 
   try {
     const { data } = await chatJSON({

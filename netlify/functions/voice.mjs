@@ -2,7 +2,9 @@
 
 import { speak } from '../../lib/sarvam.mjs';
 import { languageFor, isLanguage, DEFAULT_LANGUAGE } from '../../lib/languages.mjs';
-import { fail, sarvamFailure } from '../../lib/http.mjs';
+import { canModelCall, recordModelCall } from '../../lib/budget.mjs';
+import { voiceTokenOk } from '../../lib/voice-token.mjs';
+import { fail, sarvamFailure, visitorId } from '../../lib/http.mjs';
 
 
 export async function run(req) {
@@ -17,6 +19,17 @@ export async function run(req) {
   const text = String(body?.text || '').trim();
   if (!text) return fail(400, 'text', 'No script to speak.');
   if (text.length > 2400) return fail(400, 'text', 'The script is longer than the 2,400 character speech limit.');
+
+  // Only the script this deployment just wrote is spoken, so this endpoint
+  // cannot be used as a free text-to-speech service on the deployment's credit.
+  if (!voiceTokenOk(text, lang, body?.voice_token)) {
+    return fail(403, 'token', 'This endpoint only speaks a verdict this deployment has just produced. Reload the page and run the document again.');
+  }
+
+  const visitor = visitorId(req);
+  const gate = await canModelCall(visitor);
+  if (!gate.ok) return fail(429, gate.reason, gate.message);
+  await recordModelCall(visitor);
 
   try {
     const audio = await speak({ text, language: lang, speaker: languageFor(lang).speaker });

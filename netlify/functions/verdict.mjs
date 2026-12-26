@@ -15,7 +15,9 @@ import {
   fallbackVerdict,
 } from '../../lib/verdict.mjs';
 import { languageFor, isLanguage, wrongScript, DEFAULT_LANGUAGE } from '../../lib/languages.mjs';
-import { json, fail, sarvamFailure } from '../../lib/http.mjs';
+import { canModelCall, recordModelCall } from '../../lib/budget.mjs';
+import { voiceToken } from '../../lib/voice-token.mjs';
+import { json, fail, sarvamFailure, visitorId } from '../../lib/http.mjs';
 
 
 export async function run(req) {
@@ -29,6 +31,11 @@ export async function run(req) {
   const analysis = body?.analysis || body;
   const lang = isLanguage(body?.lang) ? body.lang : DEFAULT_LANGUAGE;
   if (!analysis?.clauses?.length) return fail(400, 'body', 'No clauses in the analysis.');
+
+  const visitor = visitorId(req);
+  const gate = await canModelCall(visitor);
+  if (!gate.ok) return fail(429, gate.reason, gate.message);
+  await recordModelCall(visitor);
 
   const allowed = allowedNumbers(analysis);
 
@@ -67,7 +74,7 @@ export async function run(req) {
       if (bad.length || !verdict) {
         const retry = await chatJSON({
           messages: [
-            ...scriptMessages(analysis),
+            ...scriptMessages(analysis, lang),
             { role: 'assistant', content: JSON.stringify({ verdict_hi: verdict }) },
             {
               role: 'user',
@@ -98,9 +105,10 @@ export async function run(req) {
     }
 
     if (!verdict) {
-      return json({ findings, verdict_hi: fallbackVerdict(analysis, lang), language: lang, source: 'fallback', note });
+      const composed = fallbackVerdict(analysis, lang);
+      return json({ findings, verdict_hi: composed, language: lang, source: 'fallback', note, voice_token: voiceToken(composed, lang) });
     }
-    return json({ findings, verdict_hi: verdict, language: lang, source: 'model', note });
+    return json({ findings, verdict_hi: verdict, language: lang, source: 'model', note, voice_token: voiceToken(verdict, lang) });
   } catch (err) {
     return sarvamFailure(err);
   }

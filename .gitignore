@@ -1,5 +1,5 @@
 .env
-.env.example
+# .env.example is committed so the required variables are documented
 node_modules
 .netlify
 .netlify_token

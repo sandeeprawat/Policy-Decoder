@@ -2,6 +2,17 @@
 
 **Live app: https://policy-decoder-psi.vercel.app**
 
+The demo door is open on purpose: the login page prints its own username and password, and one click takes you in.
+
+### Sarvam products used in one run
+
+| Product | What it does here |
+| --- | --- |
+| **Sarvam Document AI (Extract)** | Reads the uploaded PDF page by page and returns each clause as structured fields, with Sarvam's own page and bounding-box annotations so every clause keeps its page anchor. |
+| **Sarvam 105B (`sarvam-105b`)** | Writes one plain-English finding per clause and the spoken verdict script, under a strict JSON schema so it cannot answer in prose or invent a field. It also answers the spoken follow-up question, using only the extracted clauses. |
+| **`saaras:v4` (speech to text)** | Transcribes the reader's spoken question in the language they picked. |
+| **Bulbul v4 Flash (`bulbul:v4-flash`)** | Speaks the verdict and the answer in Hindi, Marathi, Kannada, Gujarati or English. |
+
 Upload a rental agreement, a loan paper, a job offer or an insurance policy. Policy Decoder finds the clauses that
 cost you money or tie your hands, pins every one of them to its page, prices each in rupees, flags what is unusual
 for that kind of document, and reads you a thirty-second verdict in Hindi.
