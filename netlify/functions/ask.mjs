@@ -132,7 +132,42 @@ export async function run(req) {
       ]).catch(() => null);
       if (retry) {
         const second = accept(retry.data);
-        if (second.text && second.bad.length === 0 && second.known.length) result = second;
+        // A second answer that is still in the wrong script is not an improvement:
+        // it would be read aloud in a language the reader did not ask for.
+        if (second.text && second.bad.length === 0 && second.known.length && !second.drifted) result = second;
+      }
+    }
+
+    // The model sometimes answers a non-Latin question in English even when told
+    // not to. Translating what it actually said is better than refusing a question
+    // the document does answer, and it keeps every figure exactly as computed.
+    if (result.text && result.drifted) {
+      const L = languageFor(lang);
+      const translated = await chatJSON({
+        messages: [
+          {
+            role: 'system',
+            content:
+              `Translate the answer into ${L.english}, written in ${L.script} script only. ` +
+              'Keep every number, rupee amount and clause reference exactly as it is. Do not add advice. ' +
+              'Return one field, answer.',
+          },
+          { role: 'user', content: JSON.stringify({ answer: result.text }) },
+        ],
+        schema: {
+          type: 'object',
+          additionalProperties: false,
+          required: ['answer'],
+          properties: { answer: { type: 'string' } },
+        },
+        name: 'policy_answer_translation',
+        maxTokens: 700,
+        temperature: 0.2,
+      }).catch(() => null);
+      const moved = cleanAnswer(translated?.data?.answer);
+      if (moved && !wrongScript(moved, lang)) {
+        result.text = moved;
+        result.drifted = false;
       }
     }
 
