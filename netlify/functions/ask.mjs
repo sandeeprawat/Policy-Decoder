@@ -138,6 +138,27 @@ export async function run(req) {
       }
     }
 
+    // Last resort before leaving a question unanswered: ask for the same answer
+    // with no figures at all. The clause, its page and what it means are the
+    // useful part; a rupee amount the document does not state is not, and an
+    // empty answer to a question the document does answer is the worst outcome.
+    if ((!result.text || result.bad.length) && result.inDocument !== false) {
+      const bare = await ask([
+        ...askMessages(analysis, question, lang),
+        {
+          role: 'user',
+          content:
+            'Answer again without stating any number, rupee amount or percentage. Describe what the clause requires ' +
+            'and name at least one clause_id. ' +
+            `Write every letter in ${languageFor(lang).script} script, at most 90 words.`,
+        },
+      ]).catch(() => null);
+      if (bare) {
+        const third = accept(bare.data);
+        if (third.text && third.bad.length === 0 && third.known.length && !third.drifted) result = third;
+      }
+    }
+
     // The model sometimes answers a non-Latin question in English even when told
     // not to. Translating what it actually said is better than refusing a question
     // the document does answer, and it keeps every figure exactly as computed.
