@@ -272,7 +272,7 @@ function renderDates() {
 
   const input = $('dates-target');
   if (!input.value) {
-    const soon = addDays(new Date(), 30);
+    const soon = addDays(new Date(), 60);
     input.value = soon.toISOString().slice(0, 10);
   }
 
@@ -930,6 +930,9 @@ async function openShared(shareId) {
       ? `Made on ${when}. Nothing is recomputed here: this is the copy that was shared, so opening it costs nothing.`
       : 'Nothing is recomputed here: this is the copy that was shared.';
     $('share-btn').hidden = true;
+    // Nothing to show in the viewer: the document itself was never shared.
+    const viewer = document.querySelector('.viewer');
+    if (viewer) viewer.hidden = true;
   } catch (err) {
     $('progress').hidden = true;
     $('progress').querySelector('.steps').hidden = false;
