@@ -864,10 +864,10 @@ document.querySelectorAll('#doc-types .chip').forEach((chip) => {
     if (copy) copy.textContent = word(n);
     const vl = $('visitor-limit-copy');
     if (vl && cfg.visitor_limit) vl.textContent = word(cfg.visitor_limit);
-    const dr = $('daily-runs-copy');
-    if (dr && cfg.daily_runs) dr.textContent = word(cfg.daily_runs);
-    const db = $('daily-budget-copy');
-    if (db && cfg.budget_inr) db.textContent = word(cfg.budget_inr);
+    const cf = $('credit-floor-copy');
+    if (cf && cfg.credit_floor_inr) cf.textContent = String(cfg.credit_floor_inr);
+    const paused = $('paused-note');
+    if (paused) paused.hidden = !cfg.paused;
     if (Array.isArray(cfg.languages) && cfg.languages.length) {
       state.languages = cfg.languages;
       const sel = $('lang');

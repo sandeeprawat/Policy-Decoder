@@ -148,9 +148,16 @@ So a live run costs roughly Rs 1 per page plus Rs 1.50.
 Because that is billed to a real account, the app enforces:
 
 - `PAGE_CAP` (default 10) pages per document, with a message telling the user to upload the schedule and clause pages
-- one live run per visitor per `VISITOR_COOLDOWN_MIN` (default 360 minutes)
-- a global ceiling, `BUDGET_LIMIT_INR` (default 12), tracked in Netlify Blobs; past it live analysis pauses and the
-  worked sample takes over. Raise it after a top-up.
+- `VISITOR_RUNS_PER_DAY` (default 3) live runs and `VISITOR_ASKS_PER_DAY` (default 8) follow-up questions per visitor
+  per day, tracked in a private Blob store so a serverless cold start cannot forget them
+- a floor on the credit itself: live work pauses when the Sarvam balance reaches `CREDIT_FLOOR_INR` (default 100), so
+  a rotating-IP drain cannot zero the account. There is no daily cap on the site as a whole, by the owner's choice.
+
+The floor's number comes from the Sarvam API when it can be read, and otherwise from the deployment's own meter:
+`CREDIT_BALANCE_INR` is the balance read off the Sarvam dashboard (Settings, Billing, "Credits Left") when the floor
+was set, and every run since is subtracted from it. Sarvam documents the balance as a dashboard figure rather than a
+published account endpoint, and it can lag a burst by up to a minute, which is why the meter exists as the fallback and
+why an unreadable balance is never treated as zero. Any 402 from Sarvam is answered with the same paused message.
 
 The sample itself is pre-computed and stored under `public/sample`, so it costs nothing and always plays.
 
@@ -212,7 +219,7 @@ The site is deployed by API, because Netlify's zip deploy publishes static files
 Zip-deployed functions only get the classic `(event, context)` signature, so every function wraps its
 web-standard handler in the adapter at the bottom of the file.
 
-Environment variables on the site: `SARVAM_API_KEY`, `PAGE_CAP`, `BUDGET_LIMIT_INR`.
+Environment variables on the site: `SARVAM_API_KEY`, `PAGE_CAP`, `CREDIT_FLOOR_INR`, `CREDIT_BALANCE_INR`.
 
 ### On Vercel
 

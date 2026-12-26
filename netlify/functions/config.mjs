@@ -2,7 +2,7 @@
 // from this, so it cannot drift away from what the deployment actually does.
 
 import {
-  MAX_PAGES, PAGE_CAP, BUDGET_LIMIT_INR, DAILY_RUNS, VISITOR_RUNS_PER_DAY, VISITOR_ASKS_PER_DAY,
+  MAX_PAGES, PAGE_CAP, VISITOR_RUNS_PER_DAY, VISITOR_ASKS_PER_DAY, CREDIT_FLOOR_INR,
   EXTRACT_INR_PER_PAGE, TAIL_INR, budgetState, ledgerKind,
 } from '../../lib/budget.mjs';
 import { json, visitorId } from '../../lib/http.mjs';
@@ -15,13 +15,12 @@ export async function run(req) {
   return json({
     max_pages: MAX_PAGES,
     page_cap: PAGE_CAP,
-    budget_inr: BUDGET_LIMIT_INR,
+    credit_floor_inr: CREDIT_FLOOR_INR,
     inr_per_page: EXTRACT_INR_PER_PAGE,
     tail_inr: TAIL_INR,
     max_bytes: 6 * 1024 * 1024,
-    remaining_inr: state.remaining_inr,
-    daily_runs: DAILY_RUNS,
-    runs_left_today: state.runs_left_today,
+    paused: state.paused,
+    credit_source: state.credit_source,
     visitor_limit: VISITOR_RUNS_PER_DAY,
     visitor_runs_today: state.visitor_runs,
     ledger,

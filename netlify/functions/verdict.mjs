@@ -60,7 +60,10 @@ export async function run(req) {
         messages: scriptMessages(analysis, lang),
         schema: SCRIPT_SCHEMA,
         name: 'policy_script',
-        maxTokens: 900,
+        // Tamil and Kannada cost more tokens per sentence than Hindi, and a
+        // script cut off at the old 900 came back as unparseable JSON, which
+        // dropped the verdict to the English fallback.
+        maxTokens: 1600,
         temperature: 0.4,
       });
       verdict = String(s.data?.verdict_hi || '').replace(/\b(\w+)\s+\1\b/gi, '$1').replace(/\s+/g, ' ').trim();
@@ -88,7 +91,7 @@ export async function run(req) {
           ],
           schema: SCRIPT_SCHEMA,
           name: 'policy_script',
-          maxTokens: 900,
+          maxTokens: 1600,
           temperature: 0.3,
         });
         const retryText = String(retry.data?.verdict_hi || '').trim();

@@ -60,13 +60,18 @@
       once and stored, so they cost nothing to open and always work. The insurance example is the IRDAI-published
       Arogya Sanjeevani wording. A live upload calls Sarvam Document AI, Sarvam 105B and Bulbul, which are
       billed per page against this deployment's credit, so it is rationed: up to <span id="max-pages-copy">six</span>
-      pages a document, <span id="visitor-limit-copy">three</span> runs per visitor a day, and
-      <span id="daily-runs-copy">fifteen</span> runs or ₹<span id="daily-budget-copy">ninety</span> for the whole site
-      each day. Past any of those, the sample still runs in full.
+      pages a document and <span id="visitor-limit-copy">three</span> live runs per visitor a day. There is no daily
+      cap on the site as a whole, but live analysis pauses by itself if the Sarvam credit behind it falls below
+      ₹<span id="credit-floor-copy">100</span>, so the account cannot be drained. Past any of those, the sample still
+      runs in full.
     </p>
   </section>
 
   <section class="panel upload" id="upload-panel" hidden>
+    <p class="paused-note" id="paused-note" hidden>
+      Live analysis is paused while the Sarvam credit behind this demo is topped up. The worked samples below still
+      open in full and cost nothing.
+    </p>
     <div class="upload-row">
       <div>
         <label class="field-label" for="sum-insured">Sum insured, if your document does not state it (₹)</label>

@@ -262,3 +262,15 @@ html, body {
 }
 .voice-summary-box audio { height: 34px; }
 .voice-summary-box .muted { font-size: 12.5px; flex: 1 1 240px; }
+
+/* Shown when the credit floor has paused live work: the state is said plainly
+   at the top of the upload panel instead of surfacing as a failed run. */
+.paused-note {
+  margin: 0 0 1rem;
+  padding: 0.85rem 1rem;
+  border-radius: 12px;
+  border: 1px solid rgba(180, 120, 20, 0.35);
+  background: rgba(255, 196, 92, 0.12);
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
