@@ -22,6 +22,18 @@ Built for the Sarvam Year-End Hackathon, Save More Money track.
 Live: https://policy-decoder-psi.vercel.app (Vercel, current)
 Earlier deployment, now frozen: https://guileless-starship-60be50.netlify.app (Netlify, refuses new deploys until its credits reset)
 
+
+### Share the analysis, and the dates that matter
+
+- **A share link.** One click turns the finished analysis into a link. Whoever opens it sees the same clauses, page
+  anchors, rupee figures, verdict and audio without running the document again, so nothing is spent on opening it.
+  The copy is stored once under a random id and served back through the app, so it only works through this
+  deployment.
+- **Dates you cannot miss.** Where the agreement states a notice period or a lock-in, the page works out the last
+  day you can tell them for the date you pick. The arithmetic is done in code from the clause, never by the model.
+- **Questions worth asking.** Four tappable questions chosen for the kind of document, for the reader who will not
+  speak to a bot: what a deposit forfeiture really means, what leaving before the lock-in costs, and so on.
+
 ## What it does
 
 Two situations, done properly:

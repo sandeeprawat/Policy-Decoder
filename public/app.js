@@ -37,6 +37,7 @@ const state = {
   data: null, // { analysis, findings, verdict_hi, verdict_source, contradictions, audio, source }
   selected: null,
   audioUrl: null,
+  shared: false, // this view was opened from a share link
 };
 
 /* ---------- progress ---------- */
@@ -158,11 +159,14 @@ function renderAll(data) {
   $('error').hidden = true;
   renderSummary();
   renderScenario();
+  renderDates();
   renderVerdict();
   renderFindings();
   renderFlags();
   renderContradictions();
   renderMethod();
+  renderShare();
+  renderQuestions();
   if (data.audio) {
     if (state.audioUrl && state.audioUrl.startsWith('blob:')) URL.revokeObjectURL(state.audioUrl);
     state.audioUrl = data.audio;
@@ -228,6 +232,196 @@ function renderScenario() {
   } else {
     note.hidden = true;
   }
+}
+
+
+/* ---------- dates you cannot miss ---------- */
+
+const DATE_TYPES = new Set(['notice_period', 'lock_in']);
+
+function addDays(date, days) {
+  const d = new Date(date.getTime());
+  d.setDate(d.getDate() + days);
+  return d;
+}
+
+function addMonths(date, months) {
+  const d = new Date(date.getTime());
+  d.setMonth(d.getMonth() + months);
+  return d;
+}
+
+const dayLabel = (d) =>
+  d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+
+function renderDates() {
+  const a = state.data.analysis;
+  const card = $('dates-card');
+  const dated = a.clauses.filter((c) => DATE_TYPES.has(c.type) && (c.duration_days || c.duration_months));
+  if (!dated.length) {
+    card.hidden = true;
+    return;
+  }
+  card.hidden = false;
+
+  const rental = a.document.type === 'rental_agreement';
+  $('dates-title').textContent = rental ? 'When you have to tell them' : 'When you have to act';
+  $('dates-label').textContent = rental ? 'If you want to move out on' : 'If you want to close it on';
+  $('dates-hint').textContent =
+    'The document states the notice; the date is worked out from it in code. Set the day you want to be out, and this shows the last day you can tell them.';
+
+  const input = $('dates-target');
+  if (!input.value) {
+    const soon = addDays(new Date(), 30);
+    input.value = soon.toISOString().slice(0, 10);
+  }
+
+  const target = new Date(`${input.value}T00:00:00`);
+  const lines = [];
+  for (const c of dated) {
+    const days = c.duration_days || (c.duration_months ? c.duration_months * 30 : 0);
+    const exact = c.duration_days
+      ? `${c.duration_days} day${c.duration_days === 1 ? '' : 's'}`
+      : `${c.duration_months} month${c.duration_months === 1 ? '' : 's'}`;
+    const when = c.duration_days ? addDays(target, -c.duration_days) : addMonths(target, -c.duration_months);
+    const by = when < new Date() ? 'already past' : dayLabel(when);
+    lines.push({
+      label: `${c.title}${c.number ? ` · ${c.number}` : ''}`,
+      value: by,
+      detail: `${exact} of notice, page ${c.page}${c.exposure_inr > 0 ? ` · ${inr(c.exposure_inr)} if you get it wrong` : ''}`,
+      past: when < new Date(),
+    });
+  }
+
+  $('dates-lines').innerHTML = lines
+    .map(
+      (l) => `<div class="scenario-line${l.past ? ' past' : ''}">
+        <div class="k">${escapeHtml(l.label)}</div>
+        <div class="v">${escapeHtml(l.value)}<span class="d">${escapeHtml(l.detail)}</span></div>
+      </div>`
+    )
+    .join('');
+}
+
+/* ---------- share a finished analysis ---------- */
+
+function base64FromBuffer(buf) {
+  const bytes = new Uint8Array(buf);
+  let out = '';
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    out += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+  }
+  return btoa(out);
+}
+
+function renderShare() {
+  const bar = $('share-bar');
+  if (!bar) return;
+  bar.hidden = false;
+  const d = state.data;
+  $('share-note').textContent = d?.source
+    ? 'A link anyone can open. This one is the worked sample, so it carries no document of yours.'
+    : 'A link anyone can open. It carries the clauses, the rupee figures, the verdict and the audio, and it costs nothing to open.';
+}
+
+async function makeShareLink() {
+  const d = state.data;
+  if (!d) return;
+  const btn = $('share-btn');
+  btn.disabled = true;
+  btn.textContent = 'Making the link…';
+  try {
+    let audio_base64 = null;
+    const src = $('verdict-audio')?.src || '';
+    if (src.startsWith('blob:')) {
+      const buf = await (await fetch(src)).arrayBuffer();
+      if (buf.byteLength < 900 * 1024) audio_base64 = base64FromBuffer(buf);
+    }
+    const res = await api('/api/share', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        analysis: d.analysis,
+        findings: d.findings,
+        verdict_hi: d.verdict_hi,
+        verdict_source: d.verdict_source,
+        verdict_note: d.verdict_note,
+        contradictions: d.contradictions,
+        lang: state.lang,
+        audio_base64,
+      }),
+    });
+    const link = `${location.origin}/?share=${encodeURIComponent(res.id)}`;
+    const field = $('share-url');
+    field.hidden = false;
+    field.value = link;
+    field.select();
+    let copied = false;
+    try {
+      await navigator.clipboard.writeText(link);
+      copied = true;
+    } catch {
+      copied = false;
+    }
+    btn.textContent = copied ? 'Copied' : 'Select the link above';
+    $('share-note').textContent = copied
+      ? 'Copied. Anyone with the link can open it, so send it only to people you want to read it.'
+      : 'The link is in the box. Copy it from there.';
+  } catch (err) {
+    btn.textContent = 'Try again';
+    $('share-note').textContent = err.message || 'The link could not be made.';
+  } finally {
+    btn.disabled = false;
+    setTimeout(() => {
+      if (btn.textContent === 'Copied' || btn.textContent === 'Select the link above') btn.textContent = 'Copy a link';
+    }, 6000);
+  }
+}
+
+/* ---------- questions worth asking ---------- */
+
+const SUGGESTED = {
+  rental_agreement: [
+    'Can the landlord keep my deposit?',
+    'What happens if I leave before the lock-in ends?',
+    'How much notice must I give before moving out?',
+    'Who pays maintenance and repairs?',
+  ],
+  loan: [
+    'What does paying it off early cost me?',
+    'What is the real interest rate after fees?',
+    'What happens if I miss an EMI?',
+    'Is insurance bundled into this loan?',
+  ],
+  health_insurance: [
+    'What is not covered in the first year?',
+    'What is my room rent limit?',
+    'How much do I pay myself before a claim?',
+    'Which hospitals are in the network?',
+  ],
+  job_offer: [
+    'What do I owe if I leave early?',
+    'How long is the probation period?',
+    'What part of my pay is variable?',
+    'What am I giving up in IP?',
+  ],
+};
+
+function renderQuestions() {
+  const box = $('ask-suggest');
+  if (!box) return;
+  const type = state.data?.analysis?.document?.type;
+  const list = SUGGESTED[type] || [];
+  box.innerHTML = list
+    .map((q) => `<button type="button" data-q="${escapeHtml(q)}">${escapeHtml(q)}</button>`)
+    .join('');
+  box.querySelectorAll('button').forEach((b) => {
+    b.addEventListener('click', () => {
+      $('ask-text').value = b.dataset.q;
+      sendQuestion({});
+    });
+  });
 }
 
 function renderVerdict() {
@@ -663,6 +857,11 @@ async function sendQuestion({ audio } = {}) {
   }
 }
 
+$('share-btn')?.addEventListener('click', makeShareLink);
+$('dates-target')?.addEventListener('change', () => {
+  if (state.data) renderDates();
+});
+
 $('ask-send').addEventListener('click', () => sendQuestion({}));
 $('ask-text').addEventListener('keydown', (e) => {
   if (e.key === 'Enter') sendQuestion({});
@@ -696,3 +895,50 @@ $('ask-record').addEventListener('click', async () => {
     askStatus('The microphone is not available in this browser, so type the question instead.');
   }
 });
+
+/* ---------- open a shared analysis ---------- */
+
+async function openShared(shareId) {
+  $('hero').hidden = true;
+  $('progress').hidden = false;
+  $('progress').querySelector('.steps').hidden = true;
+  $('progress-note').textContent = 'Opening a shared analysis…';
+  try {
+    const res = await fetch(`/api/share?id=${encodeURIComponent(shareId)}`, { cache: 'no-store' });
+    if (!res.ok) {
+      const detail = await res.json().catch(() => null);
+      throw new Error(detail?.message || `the shared copy could not be read (${res.status})`);
+    }
+    const payload = await res.json();
+    if (!payload?.analysis?.clauses?.length) throw new Error('the shared copy has no clauses in it');
+    $('progress').hidden = true;
+    $('progress').querySelector('.steps').hidden = false;
+    state.shared = true;
+    renderAll({
+      analysis: payload.analysis,
+      findings: payload.findings || [],
+      verdict_hi: payload.verdict_hi || '',
+      verdict_source: payload.verdict_source || 'fallback',
+      verdict_note: payload.verdict_note || null,
+      contradictions: payload.contradictions || [],
+      audio: payload.has_audio === false ? null : `/api/share?id=${encodeURIComponent(shareId)}&audio=1`,
+      source: null,
+    });
+    const when = payload.shared_at ? new Date(payload.shared_at).toLocaleString('en-IN') : null;
+    $('share-title').textContent = 'You are reading a shared analysis';
+    $('share-note').textContent = when
+      ? `Made on ${when}. Nothing is recomputed here: this is the copy that was shared, so opening it costs nothing.`
+      : 'Nothing is recomputed here: this is the copy that was shared.';
+    $('share-btn').hidden = true;
+  } catch (err) {
+    $('progress').hidden = true;
+    $('progress').querySelector('.steps').hidden = false;
+    showError('That shared link did not open', err.message || 'The link may have been mistyped.');
+  }
+}
+
+(() => {
+  const params = new URLSearchParams(location.search);
+  const share = params.get('share');
+  if (share) openShared(share);
+})();
