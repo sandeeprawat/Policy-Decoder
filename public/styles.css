@@ -254,3 +254,11 @@ html, body {
 .dates-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 10px 0 14px; }
 .dates-row .field { max-width: 190px; }
 .dates-row .field-label { margin: 0; }
+
+/* ---- voice summary ---- */
+.voice-summary-box {
+  flex: 1 1 100%; display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
+  padding: 10px 12px; border-radius: 10px; background: #fff; border: 1px solid var(--line);
+}
+.voice-summary-box audio { height: 34px; }
+.voice-summary-box .muted { font-size: 12.5px; flex: 1 1 240px; }

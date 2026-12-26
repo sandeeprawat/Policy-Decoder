@@ -107,6 +107,12 @@
       </div>
       <button class="btn ghost" id="share-btn" type="button">Copy a link</button>
       <a class="btn ghost" id="share-wa" type="button" hidden>Send on WhatsApp</a>
+      <button class="btn ghost" id="voice-summary" type="button" hidden>Voice summary</button>
+      <div class="voice-summary-box" id="voice-summary-box" hidden>
+        <audio id="voice-summary-audio" controls preload="none"></audio>
+        <a id="voice-summary-dl" class="btn ghost" href="#" download>Download the voice note</a>
+        <span class="muted" id="voice-summary-note"></span>
+      </div>
       <input class="field share-url" id="share-url" readonly hidden />
     </div>
 

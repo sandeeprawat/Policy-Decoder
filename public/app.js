@@ -322,6 +322,7 @@ function renderShare() {
   bar.hidden = false;
   state.shareLink = null;
   $('share-wa').hidden = false;
+  $('voice-summary').hidden = false;
   const d = state.data;
   $('share-note').textContent = d?.source
     ? 'A link anyone can open. This one is the worked sample, so it carries no document of yours.'
@@ -352,6 +353,42 @@ async function shareToWhatsApp() {
     $('share-note').textContent = err.message || 'WhatsApp could not be opened.';
   } finally {
     setTimeout(() => { wa.textContent = label; }, 6000);
+  }
+}
+
+async function makeVoiceSummary() {
+  const d = state.data;
+  if (!d) return;
+  const btn = $('voice-summary');
+  const box = $('voice-summary-box');
+  const label = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = 'Recording…';
+  try {
+    const res = await api('/api/summary', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ analysis: d.analysis, findings: d.findings, lang: state.lang }),
+    });
+    const bytes = Uint8Array.from(atob(res.audio_base64), (ch) => ch.charCodeAt(0));
+    const blob = new Blob([bytes], { type: res.audio_mime || 'audio/mpeg' });
+    const url = URL.createObjectURL(blob);
+    box.hidden = false;
+    $('voice-summary-audio').src = url;
+    const dl = $('voice-summary-dl');
+    dl.href = url;
+    dl.download = `policy-decoder-summary-${res.language || state.lang}.mp3`;
+    const secs = res.seconds_estimate ? `${res.seconds_estimate} seconds` : 'short';
+    $('voice-summary-note').textContent =
+      `About ${secs}. It names the clauses that carry money and what each costs, and nothing else. WhatsApp cannot attach a file for you, so download it and attach it in the chat.`;
+    btn.textContent = 'Recorded';
+  } catch (err) {
+    btn.textContent = 'Try again';
+    box.hidden = false;
+    $('voice-summary-note').textContent = err.message || 'The summary could not be recorded.';
+  } finally {
+    btn.disabled = false;
+    setTimeout(() => { if (btn.textContent === 'Recorded') btn.textContent = label; }, 6000);
   }
 }
 
@@ -904,6 +941,7 @@ async function sendQuestion({ audio } = {}) {
 
 $('share-btn')?.addEventListener('click', makeShareLink);
 $('share-wa')?.addEventListener('click', shareToWhatsApp);
+$('voice-summary')?.addEventListener('click', makeVoiceSummary);
 $('dates-target')?.addEventListener('change', () => {
   if (state.data) renderDates();
 });
@@ -977,6 +1015,7 @@ async function openShared(shareId) {
       : 'Nothing is recomputed here: this is the copy that was shared.';
     $('share-btn').hidden = true;
     $('share-wa').hidden = true;
+    $('voice-summary').hidden = true;
     // Nothing to show in the viewer: the document itself was never shared.
     const viewer = document.querySelector('.viewer');
     if (viewer) viewer.hidden = true;

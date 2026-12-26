@@ -270,8 +270,14 @@ document. No personal document is used anywhere in this project.
 
 Two things, and it matters which is which.
 
-**Real:** a finished analysis can be sent to WhatsApp in one tap. The page makes the share link, then opens WhatsApp
-with a message naming the document, the biggest cost-bearing clause with its page and rupee figure, and the link. The
+**Real:** a finished analysis can be sent to WhatsApp in one tap, and it carries a short spoken summary as a voice
+note. The summary is composed in code from the findings that survived the verdict stage, so every sentence in it is a
+sentence already on screen and every figure is one the code computed: it cannot drift from the clauses, and it names
+the two or three that carry money rather than reading the document. It runs about 20 to 35 seconds and is spoken in
+the language the run was done in, Hindi included. It is recorded through the same speech endpoint and counted against
+the same per-visitor allowance, so it cannot be used as free text-to-speech.
+
+The page makes the share link, then opens WhatsApp with a message naming the document, the biggest cost-bearing clause with its page and rupee figure, and the link. The
 link arrives with a title and description, because the page carries social preview tags.
 
 **Real, but not connected:** `netlify/functions/whatsapp.mjs` is a genuine Cloud API webhook. The GET side is Meta's
