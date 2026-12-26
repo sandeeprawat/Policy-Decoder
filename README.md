@@ -11,7 +11,7 @@ The demo door is open on purpose: the login page prints its own username and pas
 | **Sarvam Document AI (Extract)** | Reads the uploaded PDF page by page and returns each clause as structured fields, with Sarvam's own page and bounding-box annotations so every clause keeps its page anchor. |
 | **Sarvam 105B (`sarvam-105b`)** | Writes one plain-English finding per clause and the spoken verdict script, under a strict JSON schema so it cannot answer in prose or invent a field. It also answers the spoken follow-up question, using only the extracted clauses. |
 | **`saaras:v4` (speech to text)** | Transcribes the reader's spoken question in the language they picked. |
-| **Bulbul v4 Flash (`bulbul:v4-flash`)** | Speaks the verdict and the answer in Hindi, Marathi, Kannada, Gujarati or English. |
+| **Bulbul v4 Flash (`bulbul:v4-flash`)** | Speaks the verdict and the answer in Hindi, Tamil, Marathi, Kannada, Gujarati or English. |
 
 Upload a rental agreement, a loan paper, a job offer or an insurance policy. Policy Decoder finds the clauses that
 cost you money or tie your hands, pins every one of them to its page, prices each in rupees, flags what is unusual
@@ -53,10 +53,11 @@ are written for these two readers.
 ### Languages
 
 The verdict and the headline findings are written and spoken in the language the reader picks. Only languages this
-pipeline was measured on are offered: **Hindi, Marathi, Kannada, Gujarati and English**. Tamil, Telugu and Bengali
-are supported by Bulbul and by the chat model in principle, but in testing the script came back in Devanagari or in
-English, so they are not offered rather than shipped broken. A script that drifts into the wrong script is caught in
-code and rewritten, the same way an invented number is.
+pipeline was measured on are offered: **Hindi, Tamil, Marathi, Kannada, Gujarati and English**. Tamil is covered on
+all three legs: the verdict script, the spoken summary that travels on WhatsApp, and the spoken follow-up question.
+Telugu and Bengali are supported by Bulbul and by the chat model in principle, but in testing the script came back in
+Devanagari or in English, so they are not offered rather than shipped broken. A script that drifts into the wrong
+script is caught in code and rewritten, the same way an invented number is.
 
 ### Ask about the document, out loud
 

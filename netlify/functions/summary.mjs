@@ -20,17 +20,38 @@ const MAX_CHARS = 700;
 
 const PHRASES = {
   'hi-IN': { open: 'इस दस्तावेज़ में सबसे ज़रूरी बातें।', close: 'पूरा विश्लेषण ऐप में देखें।' },
+  'ta-IN': { open: 'இந்த ஆவணத்தில் மிக முக்கியமான விஷயங்கள்.', close: 'முழுப் பகுப்பாய்வையும் செயலியில் பாருங்கள்.' },
   'mr-IN': { open: 'या दस्तऐवजातील सर्वात महत्त्वाच्या गोष्टी.', close: 'संपूर्ण विश्लेषण अ‍ॅपमध्ये पहा.' },
   'kn-IN': { open: 'ಈ ದಾಖಲೆಯಲ್ಲಿ ಮುಖ್ಯವಾದ ಅಂಶಗಳು.', close: 'ಪೂರ್ಣ ವಿಶ್ಲೇಷಣೆಯನ್ನು ಆ್ಯಪ್‌ನಲ್ಲಿ ನೋಡಿ.' },
   'gu-IN': { open: 'આ દસ્તાવેજની સૌથી મહત્વની બાબતો.', close: 'સંપૂર્ણ વિશ્લેષણ એપમાં જુઓ.' },
   'en-IN': { open: 'The things that matter most in this document.', close: 'The full analysis is in the app.' },
 };
 
+const RUPEES = {
+  'en-IN': (n) => `, about ${n} rupees`,
+  'ta-IN': (n) => `, சுமார் ${n} ரூபாய்`,
+  'kn-IN': (n) => `, ಸುಮಾರು ${n} ರೂಪಾಯಿ`,
+  'gu-IN': (n) => `, લગભગ ${n} રૂપિયા`,
+  'mr-IN': (n) => `, सुमारे ${n} रुपये`,
+  'hi-IN': (n) => `, लगभग ${n} रुपये`,
+};
+
+// Said instead of a figure when nothing in the document carries one, so the
+// recording never drops into another language mid-sentence.
+const NO_MONEY = {
+  'en-IN': 'No clause carried a rupee figure, so nothing is spoken as a number here.',
+  'ta-IN': 'எந்தப் பிரிவிலும் ரூபாய் தொகை இல்லை, அதனால் எந்த எண்ணும் சொல்லப்படவில்லை.',
+  'kn-IN': 'ಯಾವ ಷರತ್ತಿನಲ್ಲೂ ರೂಪಾಯಿ ಮೊತ್ತ ಇರಲಿಲ್ಲ, ಹಾಗಾಗಿ ಯಾವ ಸಂಖ್ಯೆಯನ್ನೂ ಹೇಳಲಾಗಿಲ್ಲ.',
+  'gu-IN': 'કોઈ કલમમાં રૂપિયાની રકમ નહોતી, તેથી કોઈ આંકડો બોલવામાં આવ્યો નથી.',
+  'mr-IN': 'कोणत्याही कलमात रुपयांची रक्कम नव्हती, म्हणून कोणताही आकडा बोलला गेला नाही.',
+  'hi-IN': 'किसी धारा में रुपये की राशि दर्ज नहीं थी, इसलिए कोई आँकड़ा नहीं बोला गया।',
+};
+
 const rupees = (amount, lang) => {
   const n = Math.round(Number(amount) || 0);
   if (!n) return '';
-  if (lang === 'en-IN') return `, about ${n.toLocaleString('en-IN')} rupees`;
-  return `, लगभग ${n.toLocaleString('en-IN')} रुपये`;
+  const say = RUPEES[lang] || RUPEES['hi-IN'];
+  return say(n.toLocaleString('en-IN'));
 };
 
 /** The language the findings were actually written in, by script, so the fixed
@@ -78,9 +99,7 @@ export function composeSummary(analysis, findings, lang) {
 
   if (!picked.length) {
     parts.push(
-      spoken === 'en-IN'
-        ? 'No clause carried a rupee figure, so nothing is spoken as a number here.'
-        : 'किसी धारा में रुपये की राशि दर्ज नहीं थी, इसलिए कोई आँकड़ा नहीं बोला गया।'
+      NO_MONEY[spoken] || NO_MONEY['hi-IN']
     );
   }
 

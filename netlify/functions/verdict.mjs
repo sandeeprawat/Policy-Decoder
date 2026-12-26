@@ -82,7 +82,8 @@ export async function run(req) {
                 `Your verdict_hi used numbers that are not in allowed_numbers: ${bad.join(', ')}. ` +
                 'Rewrite it using only these numbers: ' +
                 [...allowed].join(', ') +
-                '. Do not calculate anything new. Keep it 60 to 110 words in Devanagari.',
+                '. Do not calculate anything new. Keep it 60 to 110 words' +
+                ` in ${languageFor(lang).english}, written in ${languageFor(lang).script} script.`,
             },
           ],
           schema: SCRIPT_SCHEMA,
