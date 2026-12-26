@@ -755,7 +755,11 @@ async function runLive(file) {
       const res = await fetch('/api/voice', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ text: verdict.verdict_hi, lang: state.lang }),
+        // The voice stage only speaks a script this deployment just wrote, so
+        // the verdict carries a token over the exact text and it travels back
+        // with the request. Without it the gate answers 403 and the verdict
+        // arrives silent, which is what happened on the live site.
+        body: JSON.stringify({ text: verdict.verdict_hi, lang: state.lang, voice_token: verdict.voice_token }),
       });
       if (res.ok) audio = URL.createObjectURL(await res.blob());
     } catch {
