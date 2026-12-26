@@ -107,8 +107,13 @@ export async function run(req) {
     const ask = async (messages) =>
       chatJSON({ messages, schema: ANSWER_SCHEMA, name: 'policy_answer', maxTokens: 700, temperature: 0.2 });
 
+    // A model that cannot answer sometimes repeats the question back. That is not
+    // an answer, and it is worse than saying the document does not cover it.
+    const asked = cleanAnswer(question).toLowerCase();
+
     const accept = (data) => {
-      const text = cleanAnswer(data?.answer);
+      let text = cleanAnswer(data?.answer);
+      if (text && asked && (text.toLowerCase() === asked || asked.includes(text.toLowerCase()))) text = '';
       const known = Array.isArray(data?.clause_ids) ? data.clause_ids.filter((id) => analysis.clauses.some((c) => c.id === id)) : [];
       const bad = inventedNumbers(text, allowed);
       const drifted = text ? wrongScript(text, lang) : false;
@@ -156,7 +161,7 @@ export async function run(req) {
           role: 'user',
           content:
             'Answer again without stating any number, rupee amount or percentage. Describe what the clause requires ' +
-            'and name at least one clause_id. ' +
+            'and name at least one clause_id. Do not repeat the question back; answer it. ' +
             `Write every letter in ${languageFor(lang).script} script, at most 90 words.`,
         },
       ]).catch(() => null);
