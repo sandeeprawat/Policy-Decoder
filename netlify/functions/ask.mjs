@@ -24,11 +24,18 @@ function citations(analysis, ids) {
     .map((c) => ({ clause_id: c.id, number: c.number || '', title: c.title, page: c.page, type: c.type }));
 }
 
+// Letters, in any script this app speaks. Used to reject an answer that is only
+// punctuation or a stub: one run came back as "..." which passed every other
+// check and then had nothing to speak.
+const LETTERS = /[\u0900-\u097F\u0980-\u09FF\u0A80-\u0AFF\u0B80-\u0BFF\u0C00-\u0C7F\u0C80-\u0CFFA-Za-z]/g;
+
 function cleanAnswer(text) {
-  return String(text || '')
+  const cleaned = String(text || '')
     .replace(/\s+/g, ' ')
     .replace(/[*_#`]/g, '')
     .trim();
+  const letters = (cleaned.match(LETTERS) || []).length;
+  return letters >= 8 ? cleaned : '';
 }
 
 export async function run(req) {
