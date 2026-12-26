@@ -265,3 +265,29 @@ scripts/              pipeline runner, sample rebuilder
 Arogya Sanjeevani, Niva Bupa Health Insurance Co. Ltd., the IRDAI standard wording, published by the Insurance
 Regulatory and Development Authority of India. The sample uses pages 1, 2, 3, 5, 6, 11, 12 and 15 of the 26-page
 document. No personal document is used anywhere in this project.
+
+## WhatsApp
+
+Two things, and it matters which is which.
+
+**Real:** a finished analysis can be sent to WhatsApp in one tap. The page makes the share link, then opens WhatsApp
+with a message naming the document, the biggest cost-bearing clause with its page and rupee figure, and the link. The
+link arrives with a title and description, because the page carries social preview tags.
+
+**Real, but not connected:** `netlify/functions/whatsapp.mjs` is a genuine Cloud API webhook. The GET side is Meta's
+verification handshake and it only answers when `WHATSAPP_VERIFY_TOKEN` matches. The POST side parses a real payload
+(`entry -> changes -> value -> messages`) for text, document and voice messages, and replies through
+`graph.facebook.com` when `WHATSAPP_TOKEN` and `WHATSAPP_PHONE_ID` are set. Without them it returns the exact JSON body
+it would have sent, marked `simulated`. `node scripts/test-whatsapp.mjs` runs the handshake and three message types
+against it; all five checks pass.
+
+**Not real:** there is no WhatsApp number. Nothing here has been through Meta's business verification, so no message
+reaches a phone, and the page at `/whatsapp.html` says so on screen before it shows anything.
+
+To make it real, someone with the business has to supply: a Meta Business account with the app in Live mode, a
+verified business (registration documents, a business website or email on the same domain), a dedicated phone number
+that is not already on WhatsApp, a permanent system-user token, an approved message template if the bot ever opens the
+conversation rather than replying, and the webhook pointed at `/api/whatsapp` with the verify token set. Media
+downloads (the document someone forwards) need the media endpoint plus a signed URL, which the current code
+acknowledges but does not yet fetch.
+

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Policy Decoder on WhatsApp - preview</title>
+<meta name="robots" content="noindex" />
+<link rel="stylesheet" href="/styles.css" />
+<style>
+  .wa-wrap { max-width: 760px; margin: 0 auto; padding: 32px 20px 60px; }
+  .preview-flag {
+    display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; margin: 0 0 26px;
+    border: 1px solid #e7c98a; background: #fdf6e6; border-radius: 12px; font-size: 14px; line-height: 1.5;
+  }
+  .preview-flag b { display: block; margin-bottom: 2px; }
+  .phone {
+    width: 100%; max-width: 420px; margin: 0 auto; border-radius: 28px; background: #0b141a;
+    padding: 12px; box-shadow: 0 24px 60px rgba(11, 20, 26, .28);
+  }
+  .phone-top {
+    display: flex; align-items: center; gap: 10px; padding: 8px 10px 14px; color: #e9edef;
+    border-bottom: 1px solid rgba(233, 237, 239, .12); margin-bottom: 12px;
+  }
+  .avatar { width: 34px; height: 34px; border-radius: 50%; background: #1b2a72; color: #fff; display: grid;
+    place-items: center; font-weight: 700; font-size: 15px; }
+  .phone-top .who { font-size: 14.5px; font-weight: 600; }
+  .phone-top .sub { font-size: 11.5px; color: #8696a0; }
+  .thread { display: grid; gap: 8px; padding: 4px 6px 14px; }
+  .msg { max-width: 84%; padding: 8px 11px; border-radius: 10px; font-size: 13.6px; line-height: 1.45; position: relative; }
+  .msg.in { background: #202c33; color: #e9edef; justify-self: start; border-top-left-radius: 3px; }
+  .msg.out { background: #005c4b; color: #e9edef; justify-self: end; border-top-right-radius: 3px; }
+  .msg .meta { display: block; font-size: 10.5px; color: rgba(233, 237, 239, .55); margin-top: 5px; text-align: right; }
+  .msg .file { display: flex; gap: 8px; align-items: center; padding: 6px 0; }
+  .msg .file .ic { width: 26px; height: 30px; border-radius: 4px; background: #e5533d; display: grid; place-items: center;
+    color: #fff; font-size: 9px; font-weight: 700; }
+  .msg .voice { display: flex; gap: 8px; align-items: center; }
+  .msg .voice .bar { width: 108px; height: 3px; border-radius: 2px; background: rgba(233,237,239,.35); position: relative; }
+  .msg .voice .bar::after { content: ""; position: absolute; left: 0; top: 0; height: 3px; width: 46%; background: #25d366; border-radius: 2px; }
+  .msg b { color: #fff; }
+  .wa-note { max-width: 420px; margin: 18px auto 0; font-size: 12.5px; color: var(--muted); text-align: center; }
+  .back { display: inline-block; margin-bottom: 18px; font-size: 14px; color: var(--accent); text-decoration: none; }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-inner">
+    <div class="brand"><span class="mark">&sect;</span><span class="brand-text">Policy Decoder</span></div>
+    <div class="top-note">WhatsApp preview</div>
+  </div>
+</header>
+
+<main class="wa-wrap">
+  <a class="back" href="/">&larr; Back to the app</a>
+
+  <div class="preview-flag">
+    <div>
+      <b>This is a preview, not a live number.</b>
+      No WhatsApp number is connected. The messages below are what the bot says for these inputs, produced by the
+      webhook in this repo from a simulated Cloud API payload. Nothing here reaches a phone, and no real message will
+      be answered until a Meta business account is verified and this webhook is pointed at it.
+    </div>
+  </div>
+
+  <div class="phone">
+    <div class="phone-top">
+      <div class="avatar">&sect;</div>
+      <div>
+        <div class="who">Policy Decoder</div>
+        <div class="sub">preview &middot; not connected</div>
+      </div>
+    </div>
+    <div class="thread">
+      <div class="msg in">
+        <div class="file"><span class="ic">PDF</span><span>rental-agreement.pdf<br /><span class="meta">5 pages</span></span></div>
+        <span class="meta">10:02</span>
+      </div>
+      <div class="msg out">
+        Read it. <b>14 clauses</b> in this agreement can cost you money.<br />
+        Biggest one: <b>Termination Notice, clause 3, page 2</b> - leave without a month's written notice and you owe
+        about <b>&#8377;1,00,000</b>.
+        <span class="meta">10:02</span>
+      </div>
+      <div class="msg out">
+        Three more: security deposit refund (page 3), rent increase of 10% a year (page 1), and who pays maintenance
+        (page 4).
+        <span class="meta">10:02</span>
+      </div>
+      <div class="msg in">
+        <div class="voice"><span>&#9654;</span><span class="bar"></span><span class="meta">0:06</span></div>
+      </div>
+      <div class="msg out">
+        You asked: can the landlord keep my deposit? <b>Clause 7, page 3</b> - only for damage, and it has to come
+        back within 30 days of you leaving.
+        <span class="meta">10:03</span>
+      </div>
+      <div class="msg out">
+        The full analysis, with every page anchor and the spoken verdict in Hindi:<br />
+        policy-decoder-psi.vercel.app/?share=&hellip;
+        <span class="meta">10:03</span>
+      </div>
+    </div>
+  </div>
+
+  <p class="wa-note">
+    The greeting, the document acknowledgement and the voice-note reply above are the webhook's real outputs for those
+    inputs. The clause figures are the ones the app actually produced for a rental agreement; a live bot would run the
+    same pipeline on the document it received.
+  </p>
+</main>
+
+<footer class="foot">
+  <div class="wrap"><span>Policy Decoder - built for the Sarvam Year-End Hackathon, Save More Money track.</span></div>
+</footer>
+</body>
+</html>
