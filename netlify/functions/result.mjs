@@ -2,7 +2,7 @@
 // Sarvam's own annotations, and price each clause in code. No language model is
 // involved in this stage.
 
-import { getJobResults, textLanguageId } from '../../lib/sarvam.mjs';
+import { getJobResults, textLanguageId, decide } from '../../lib/sarvam.mjs';
 import { normalizeResult } from '../../lib/normalize.mjs';
 import { json, fail, sarvamFailure } from '../../lib/http.mjs';
 
@@ -21,7 +21,7 @@ export async function run(req) {
     if (!raw || !raw.result) {
       return fail(502, 'empty_result', 'Document AI returned no extracted fields for this document.');
     }
-    const analysis = normalizeResult(raw, { sumInsuredInr, docTypeOverride });
+    let analysis = normalizeResult(raw, { sumInsuredInr, docTypeOverride });
     if (!analysis.clauses.length) {
       return fail(
         422,
@@ -46,6 +46,53 @@ export async function run(req) {
       }
     } catch (err) {
       analysis.document.detected_language = null;
+    }
+
+    // A real decision, made by the decision model rather than by parsing a chat
+    // reply: which kind of document this is. It only overrides the extractor when
+    // it is confident, and the keyword classifier stays underneath as the floor.
+    if (!docTypeOverride && analysis.document.type !== 'other') {
+      try {
+        const state = [
+          `Clauses: ${analysis.clauses
+            .slice(0, 10)
+            .map((c) => c.title)
+            .join('; ')}`,
+          `Text: ${analysis.clauses
+            .slice(0, 4)
+            .map((c) => (c.text || '').slice(0, 220))
+            .join(' ')}`,
+        ].join('\n');
+        const out = await decide({
+          state,
+          questions: {
+            doc_type: {
+              type: 'choice',
+              instructions: 'Which kind of document is this?',
+              criteria: {
+                rental_agreement: 'A rent or lease agreement between a landlord and a tenant',
+                loan: 'A loan agreement or promissory note for borrowed money',
+                health_insurance: 'A health insurance policy wording or schedule',
+                job_offer: 'An employment offer letter or appointment letter',
+              },
+            },
+          },
+        });
+        const answer = out?.answers?.doc_type;
+        const confident = answer && Number(answer.confidence) >= 0.75;
+        if (confident && answer.choice && answer.choice !== analysis.document.type) {
+          const again = normalizeResult(raw, { sumInsuredInr, docTypeOverride: answer.choice });
+          again.document.type_source = 'prism';
+          again.document.type_confidence = Number(answer.confidence.toFixed(3));
+          again.document.type_from = analysis.document.type;
+          analysis = again;
+        } else if (confident && answer.choice === analysis.document.type) {
+          analysis.document.type_source = 'prism';
+          analysis.document.type_confidence = Number(answer.confidence.toFixed(3));
+        }
+      } catch {
+        /* the keyword classifier already decided; a Prism failure changes nothing */
+      }
     }
 
     return json(analysis);

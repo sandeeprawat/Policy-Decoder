@@ -234,7 +234,11 @@ function renderSummary() {
   $('summary').innerHTML = `
     <div>
       <div class="doc-name">${escapeHtml(kind)}: ${escapeHtml(who)}${escapeHtml(partyLocal)}${escapeHtml(product)}</div>
-      <div class="doc-sub">${a.document.type_source === 'user' ? 'type you picked · ' : ''}${a.pages_processed ? a.pages_processed + ' pages read' : ''}${
+      <div class="doc-sub">${a.document.type_source === 'user' ? 'type you picked · ' : ''}${
+        a.document.type_source === 'prism' && a.document.type_confidence
+          ? `type decided by Sarvam Prism at ${a.document.type_confidence} confidence · `
+          : ''
+      }${a.pages_processed ? a.pages_processed + ' pages read' : ''}${
     dropped ? ` · ${dropped} clause${dropped === 1 ? '' : 's'} dropped for having no page anchor` : ' · every clause anchored to a page'
   }</div>
     </div>
@@ -742,6 +746,12 @@ function renderMethod() {
   const a = state.data.analysis;
   const parts = [];
   const docType = a.document.type;
+  if (a.document.type_source === 'prism') {
+    parts.push(
+      `Which kind of document this is was decided by Sarvam Prism, the decision model, at ${a.document.type_confidence} confidence` +
+        `${a.document.type_from && a.document.type_from !== a.document.type ? ` (the extractor first guessed ${a.document.type_from})` : ''}.`
+    );
+  }
   parts.push(
     'The headline figure adds up each distinct limit once, as if every one of them bit at the same time, so treat it as the size of the exposure rather than a settlement.'
   );
