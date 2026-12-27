@@ -89,6 +89,30 @@ async function api(path, options) {
   return res;
 }
 
+/* A Word file has no pages this browser can draw, so the viewer says what it
+   has instead of showing an empty box: the file name, the fact that Document AI
+   read it, and where to check any finding - the clause text printed under it. */
+function showWordFile(file) {
+  const body = $('viewer-body');
+  if (!body) return;
+  const name = (file && file.name) || 'your document';
+  const kb = file ? Math.max(1, Math.round(file.size / 1024)) : null;
+  body.innerHTML = `
+    <div class="word-file" style="padding:22px 18px;text-align:center;color:var(--ink-2)">
+      <div style="font-size:34px;line-height:1;margin-bottom:10px">\u{1F4C4}</div>
+      <div style="font-weight:650;color:var(--ink);margin-bottom:6px">${escapeHtml(name)}</div>
+      <div style="font-size:13px">Word file${kb ? ` · ${kb} KB` : ''} · read by Sarvam Document AI</div>
+      <p style="font-size:13px;margin:12px 0 0">
+        A Word file has no fixed pages for this browser to draw, so there is no page preview here.
+        Every finding below shows the clause as printed, and that text is what to check against your file.
+      </p>
+    </div>`;
+  const title = $('viewer-title');
+  if (title) title.textContent = 'Your document';
+  const foot = $('viewer-foot');
+  if (foot) foot.textContent = 'Word file: no page preview, the clause text under each finding is the source.';
+}
+
 /* ---------- pdf viewer ---------- */
 
 async function loadPdf(url) {
@@ -645,17 +669,23 @@ function renderFlags() {
     return;
   }
   card.hidden = false;
-  $('flags-score').textContent = `${flags.length} flagged · ${a.red_flag_score}/100 unusual for a ${escapeHtml(
+  $('flags-score').textContent = `${flags.length} issue${flags.length === 1 ? '' : 's'} flagged · ${a.red_flag_score}/100 unusual for a ${escapeHtml(
     (a.document.type_label || 'document').toLowerCase()
   )}`;
   $('flags').innerHTML = flags
-    .map(
-      (f) => `
+    .map((f) => {
+      const pages = (f.pages && f.pages.length ? f.pages : [f.page]).filter(Boolean);
+      const ids = (f.clause_ids && f.clause_ids.length ? f.clause_ids : [f.clause_id]).filter(Boolean);
+      const where = pages.length
+        ? `page${pages.length === 1 ? '' : 's'} ${pages.join(', ')}`
+        : 'page not anchored';
+      const many = ids.length > 1 ? ` · ${ids.length} clauses` : '';
+      return `
     <div class="contradiction">
       ${escapeHtml(f.label)}
-      <div class="pages">page ${f.page ?? '?'}${f.exposure_inr ? ` · ${inr(f.exposure_inr)}` : ''}</div>
-    </div>`
-    )
+      <div class="pages">${where}${many}${f.exposure_inr ? ` · ${inr(f.exposure_inr)}` : ''}</div>
+    </div>`;
+    })
     .join('');
 }
 
@@ -760,17 +790,26 @@ async function runLive(file) {
   try {
     // Local page count and preview first, so the user sees the document immediately.
     const buf = await file.arrayBuffer();
-    const lib = await loadPdfjs();
-    if (lib) {
-      try {
-        state.pdfDoc = await lib.getDocument({ data: new Uint8Array(buf), isEvalSupported: false }).promise;
-        await renderPage(1);
-      } catch {
-        state.pdfDoc = null;
+    const isWord = /\.docx$/i.test(file.name || '') || file.type === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+    if (isWord) {
+      // pdf.js cannot draw a Word file, and leaving the box empty made it look
+      // as if the upload had failed.
+      state.pdfDoc = null;
+      showWordFile(file);
+      $('upload-meta').textContent = `${file.name} · Word file · ${(file.size / 1048576).toFixed(1)} MB`;
+    } else {
+      const lib = await loadPdfjs();
+      if (lib) {
+        try {
+          state.pdfDoc = await lib.getDocument({ data: new Uint8Array(buf), isEvalSupported: false }).promise;
+          await renderPage(1);
+        } catch {
+          state.pdfDoc = null;
+        }
       }
+      const pages = state.pdfDoc ? state.pdfDoc.numPages : null;
+      $('upload-meta').textContent = `${file.name}${pages ? ` · ${pages} pages` : ''} · ${(file.size / 1048576).toFixed(1)} MB`;
     }
-    const pages = state.pdfDoc ? state.pdfDoc.numPages : null;
-    $('upload-meta').textContent = `${file.name}${pages ? ` · ${pages} pages` : ''} · ${(file.size / 1048576).toFixed(1)} MB`;
 
     const sum = Number($('sum-insured').value) || null;
     const form = new FormData();
