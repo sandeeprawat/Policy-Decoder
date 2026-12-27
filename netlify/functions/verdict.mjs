@@ -3,7 +3,7 @@
 // checked: an unknown clause id or an invented number is rejected, retried
 // once, then replaced by a code-composed script.
 
-import { chatJSON, translateText } from '../../lib/sarvam.mjs';
+import { chatJSON, translateText, transliterate } from '../../lib/sarvam.mjs';
 import { FINDINGS_SCHEMA, SCRIPT_SCHEMA } from '../../lib/schema.mjs';
 import {
   findingsMessages,
@@ -19,6 +19,18 @@ import { canModelCall, recordModelCall } from '../../lib/budget.mjs';
 import { voiceToken } from '../../lib/voice-token.mjs';
 import { json, fail, sarvamFailure, visitorId } from '../../lib/http.mjs';
 
+
+/** The party named in the document, written in the script the verdict is read in. */
+async function localParty(analysis, lang) {
+  const name = analysis?.document?.insurer_or_lender;
+  if (!name || lang === 'en-IN') return null;
+  if (!/[A-Za-z]/.test(name)) return null;
+  try {
+    return (await transliterate({ text: name, target: lang })) || null;
+  } catch {
+    return null;
+  }
+}
 
 export async function run(req) {
   if (req.method !== 'POST') return fail(405, 'method', 'POST the analysis to this endpoint.');
@@ -141,6 +153,7 @@ export async function run(req) {
               language: lang,
               source: 'translated',
               note: 'The verdict was written in English and translated by Sarvam Translate, because the model would not write this language cleanly on its own.',
+              party_local: await localParty(analysis, lang),
               voice_token: voiceToken(translated, lang),
             });
           }
@@ -152,9 +165,9 @@ export async function run(req) {
 
     if (!verdict) {
       const composed = fallbackVerdict(analysis, lang);
-      return json({ findings, verdict_hi: composed, language: lang, source: 'fallback', note, voice_token: voiceToken(composed, lang) });
+      return json({ findings, verdict_hi: composed, language: lang, source: 'fallback', note, party_local: await localParty(analysis, lang), voice_token: voiceToken(composed, lang) });
     }
-    return json({ findings, verdict_hi: verdict, language: lang, source: 'model', note, voice_token: voiceToken(verdict, lang) });
+    return json({ findings, verdict_hi: verdict, language: lang, source: 'model', note, party_local: await localParty(analysis, lang), voice_token: voiceToken(verdict, lang) });
   } catch (err) {
     return sarvamFailure(err);
   }

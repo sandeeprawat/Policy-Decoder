@@ -2,7 +2,7 @@
 // Sarvam's own annotations, and price each clause in code. No language model is
 // involved in this stage.
 
-import { getJobResults } from '../../lib/sarvam.mjs';
+import { getJobResults, textLanguageId } from '../../lib/sarvam.mjs';
 import { normalizeResult } from '../../lib/normalize.mjs';
 import { json, fail, sarvamFailure } from '../../lib/http.mjs';
 
@@ -30,6 +30,24 @@ export async function run(req) {
           'showing something without a source.'
       );
     }
+    // What language the document is written in, so the reader is offered their
+    // own language first instead of always Hindi. Best effort: a document whose
+    // language cannot be read is still a document worth decoding.
+    try {
+      const sample = analysis.clauses
+        .slice(0, 6)
+        .map((c) => c.text || c.title || '')
+        .join(' ')
+        .slice(0, 900);
+      if (sample.trim()) {
+        const lid = await textLanguageId({ text: sample });
+        if (lid.language_code) analysis.document.detected_language = lid.language_code;
+        if (lid.script_code) analysis.document.detected_script = lid.script_code;
+      }
+    } catch (err) {
+      analysis.document.detected_language = null;
+    }
+
     return json(analysis);
   } catch (err) {
     return sarvamFailure(err);

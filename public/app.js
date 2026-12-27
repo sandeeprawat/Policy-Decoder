@@ -193,6 +193,10 @@ function renderSummary() {
     health_insurance: "read from the policyholder's side",
   };
   const who = doc.insurer_or_lender || side[doc.type] || 'read from your side of the table';
+  // The party named in the document, written in the reader's own script
+  // (Sarvam Transliteration), so a Bengali reader sees the name as they would
+  // write it rather than only in Latin.
+  const partyLocal = state.data && state.data.party_local ? ` · ${state.data.party_local}` : '';
   const isInsurance = doc.type === 'health_insurance';
   const product = doc.product_name ? ` · ${doc.product_name}` : '';
   const sumSource = { document: 'from the document', supplied: 'entered by you', assumed: 'assumed, not stated in the document' }[
@@ -201,7 +205,7 @@ function renderSummary() {
   const dropped = a.clauses_dropped_no_anchor;
   $('summary').innerHTML = `
     <div>
-      <div class="doc-name">${escapeHtml(kind)}: ${escapeHtml(who)}${escapeHtml(product)}</div>
+      <div class="doc-name">${escapeHtml(kind)}: ${escapeHtml(who)}${escapeHtml(partyLocal)}${escapeHtml(product)}</div>
       <div class="doc-sub">${a.document.type_source === 'user' ? 'type you picked · ' : ''}${a.pages_processed ? a.pages_processed + ' pages read' : ''}${
     dropped ? ` · ${dropped} clause${dropped === 1 ? '' : 's'} dropped for having no page anchor` : ' · every clause anchored to a page'
   }</div>
@@ -774,6 +778,22 @@ async function runLive(file) {
     const analysis = await api(`/api/result?job=${encodeURIComponent(start.job_id)}${sum ? `&sum=${sum}` : ''}${docParam}`);
     step('price', 'done');
 
+    // The document knows what language it is written in (Sarvam Language
+    // Identification). Unless the reader has already chosen one, open in that
+    // language: a Bengali rental agreement should not start in Hindi.
+    const detected = analysis?.document?.detected_language;
+    if (detected && !state.langPicked && state.languages.some((l) => l.code === detected)) {
+      state.lang = detected;
+      const sel = $('lang');
+      if (sel) sel.value = detected;
+      const L = state.languages.find((l) => l.code === detected);
+      if (L) {
+        $('verdict-lang').textContent = L.name;
+        const al = $('ask-lang');
+        if (al) al.textContent = `in ${L.english}`;
+      }
+    }
+
     step('findings', 'active', 'Sarvam 105B is writing the plain-English findings and the Hindi script.');
     const [verdict, contradictions] = await Promise.all([
       api('/api/verdict', {
@@ -814,6 +834,7 @@ async function runLive(file) {
       verdict_hi: verdict.verdict_hi || '',
       verdict_source: verdict.source || 'fallback',
       verdict_note: verdict.note || null,
+      party_local: verdict.party_local || null,
       contradictions: contradictions.contradictions || [],
       audio,
       source: null,
@@ -918,6 +939,7 @@ document.querySelectorAll('#doc-types .chip').forEach((chip) => {
       sel.value = state.lang;
       sel.addEventListener('change', () => {
         state.lang = sel.value;
+        state.langPicked = true;
         const L = state.languages.find((l) => l.code === state.lang);
         if (L) $('verdict-lang').textContent = L.name;
         const al = $('ask-lang');
