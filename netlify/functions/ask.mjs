@@ -303,6 +303,37 @@ export async function run(req) {
       }
     }
 
+    // A spoken answer that runs long is not spoken, it is read out: one Hindi
+    // answer to a single question about the lock-in clause listed every clause
+    // in the document and cited all twelve. Ask once for the short version and
+    // keep it only when it still answers with a real clause behind it.
+    const wordCount = (text) => String(text || '').trim().split(/\s+/).filter(Boolean).length;
+    if (result.text && wordCount(result.text) > 110) {
+      const short = await ask([
+        ...askMessages(analysis, question, lang),
+        { role: 'assistant', content: JSON.stringify({ answer: result.text, clause_ids: result.known, in_document: true }) },
+        {
+          role: 'user',
+          content:
+            'Answer the same question again in at most 45 words. Keep only the part that answers it and drop the rest ' +
+            'of the document. Name the clause you used, copy every figure exactly, and stay in the requested language ' +
+            'and script.',
+        },
+      ]).catch(() => null);
+      if (short) {
+        const tight = accept(short.data);
+        if (
+          tight.text &&
+          !tight.bad.length &&
+          !tight.drifted &&
+          tight.known.length &&
+          wordCount(tight.text) < wordCount(result.text)
+        ) {
+          result = tight;
+        }
+      }
+    }
+
     if (!result.text) {
       answer = languageFor(lang).code === 'en-IN'
         ? 'This document does not answer that question, so there is nothing here to quote for it.'
