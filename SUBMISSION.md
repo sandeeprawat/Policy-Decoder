@@ -1,0 +1,71 @@
+# Final submission, ready to paste
+
+Everything the final submission form and the Discord post will ask for, in the words to
+send. Keep the numbers and links as they are here and they will stay true.
+
+## One line
+
+Policy Decoder reads a rental agreement or a loan paper from the reader's side of the
+table, pins every clause that can cost them money to the page it is on, prices it in
+rupees with the arithmetic shown, and reads the verdict aloud in their language.
+
+## The short paragraph
+
+Most people sign a rental agreement or a loan paper without reading it, because reading
+it does not tell them what it costs. Policy Decoder does the reading and the arithmetic:
+Sarvam Document AI extracts every clause with its page anchor, the rupee exposure is
+computed in code rather than guessed by a model, Sarvam 105B writes the plain-language
+finding for each clause and the spoken verdict, and Bulbul reads that verdict in the
+reader's language. The reader can then ask questions out loud and get answers that cite
+the page they came from. Two situations are done properly, tenant and borrower, because
+those are the two documents where a missed clause costs a month's pay.
+
+## Details a form will ask for
+
+- Project: Policy Decoder
+- Track: Save More Money
+- Team: solo, Sandeep Rawat
+- Live app: https://policy-decoder-psi.vercel.app
+- Code: https://github.com/sandeeprawat/Policy-Decoder
+- Two-minute demo: https://drive.google.com/file/d/1M2u5_eQ60bAxTaLnlEZGwpAUNg69Ff1U/view
+- Sarvam products used: Document AI, Sarvam 105B, Saaras, Bulbul
+- Indian languages, each run end to end on the live site: Hindi, Tamil, Telugu, Marathi,
+  Kannada, Gujarati. English is also offered.
+
+## How a judge should try it, in one minute
+
+1. Open the live link. The login page prints its own username and password, so click
+   Enter the demo.
+2. Leave the document type on "Detect it for me" and press "See a rental agreement
+   worked" for the free stored sample, or upload your own PDF for a live run.
+3. Read the verdict card, the clause cards with page anchors, the dates you cannot miss,
+   and tap one of the four suggested questions.
+4. Switch the verdict language and run a document again to hear it in Tamil, Telugu,
+   Marathi, Kannada or Gujarati.
+
+## What is real and what is not, said plainly
+
+- Real: extraction, pricing, findings, verdict, speech, the follow-up questions, the
+  share links. Every rupee figure is computed in code and every finding cites a page.
+- Not connected: the WhatsApp Cloud API path. The app builds the message and a real
+  webhook is written and tested, but no Meta app is connected, so sending to WhatsApp
+  opens WhatsApp with the text ready rather than delivering through the API. The
+  `/whatsapp.html` page says so on the page, and so does the README.
+- Not connected: nothing else. No mocked analysis, no canned findings.
+
+## Limits, so nobody mistakes a cap for a bug
+
+Live runs call paid APIs, so each visitor gets 3 live runs and 8 questions a day, and live
+work pauses by itself if the Sarvam credit behind the demo falls below 100 rupees. The
+worked samples cost nothing and always open. A pause is shown on the page as a pause, not
+as an error.
+
+## Discord post, if it is wanted
+
+> Policy Decoder, Save More Money track. Upload a rental agreement or a loan paper and it
+> pins every clause that can cost you money to its page, prices it in rupees with the
+> arithmetic shown, and reads you the verdict in Hindi, Tamil, Telugu, Marathi, Kannada or
+> Gujarati. Document AI extracts, Sarvam 105B writes, Bulbul speaks, Saaras hears your
+> follow-up question. Live: https://policy-decoder-psi.vercel.app Code:
+> https://github.com/sandeeprawat/Policy-Decoder Demo:
+> https://drive.google.com/file/d/1M2u5_eQ60bAxTaLnlEZGwpAUNg69Ff1U/view
