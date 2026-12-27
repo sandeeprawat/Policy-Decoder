@@ -28,9 +28,11 @@ those are the two documents where a missed clause costs a month's pay.
 - Live app: https://policy-decoder-psi.vercel.app
 - Code: https://github.com/sandeeprawat/Policy-Decoder
 - Demo: https://policy-decoder-psi.vercel.app/demo.mp4 (15 seconds, no sign-in; the same clip on Drive: https://drive.google.com/file/d/1M2u5_eQ60bAxTaLnlEZGwpAUNg69Ff1U/view)
-- Sarvam products used: Document AI, Sarvam 105B, Saaras, Bulbul
-- Indian languages, each run end to end on the live site: Hindi, Tamil, Telugu, Marathi,
-  Kannada, Gujarati. English is also offered.
+- Sarvam products used: Document AI, Sarvam 105B, Saaras, Bulbul, Sarvam Translate (Mayura), Language Identification, Transliteration
+- Indian languages, each run end to end through the pipeline and each recorded in the free
+  worked sample so a reviewer can hear it without spending a live run: Hindi, Bengali, Tamil,
+  Telugu, Marathi, Kannada, Gujarati, Malayalam, Odia, Punjabi. English is also offered.
+  Assamese is not offered because Bulbul does not speak it on this key.
 
 ## How a judge should try it, in one minute
 
@@ -40,8 +42,8 @@ those are the two documents where a missed clause costs a month's pay.
    worked" for the free stored sample, or upload your own PDF for a live run.
 3. Read the verdict card, the clause cards with page anchors, the dates you cannot miss,
    and tap one of the four suggested questions.
-4. Switch the verdict language and run a document again to hear it in Tamil, Telugu,
-   Marathi, Kannada or Gujarati.
+4. Switch the verdict language: the worked sample answers in that language immediately,
+   verdict and audio, with no live run spent.
 
 ## What is real and what is not, said plainly
 
