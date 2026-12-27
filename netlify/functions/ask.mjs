@@ -10,6 +10,7 @@
 import { chatJSON, transcribe, speak, translateText } from '../../lib/sarvam.mjs';
 import { ANSWER_SCHEMA } from '../../lib/schema.mjs';
 import { askMessages, allowedNumbers, inventedNumbers } from '../../lib/verdict.mjs';
+import { embed } from '../../lib/sarvam.mjs';
 import { languageFor, isLanguage, wrongScript, DEFAULT_LANGUAGE } from '../../lib/languages.mjs';
 import { canAsk, recordAsk } from '../../lib/budget.mjs';
 import { json, fail, sarvamFailure, visitorId } from '../../lib/http.mjs';
@@ -118,6 +119,57 @@ async function translateAnswer(text, lang) {
   }
 }
 
+
+// Token Factory embeddings, used to choose the clauses worth sending. The
+// follow-up used to send every clause; on a twenty-clause deed the two that
+// answer the question are buried among eighteen that do not. Retrieval narrows
+// the set, and any failure falls straight back to sending everything.
+function cosine(a, b) {
+  let dot = 0;
+  let na = 0;
+  let nb = 0;
+  const n = Math.min(a.length, b.length);
+  for (let i = 0; i < n; i += 1) {
+    dot += a[i] * b[i];
+    na += a[i] * a[i];
+    nb += b[i] * b[i];
+  }
+  return na && nb ? dot / Math.sqrt(na * nb) : 0;
+}
+
+async function clausesForQuestion(analysis, question, k = 8) {
+  const clauses = analysis.clauses || [];
+  if (clauses.length <= k) return clauses;
+  const texts = [question, ...clauses.map((c) => `${c.title || ''}. ${(c.text || '').slice(0, 600)}`)];
+  const vectors = await embed(texts);
+  if (!vectors || vectors.length !== texts.length) return clauses;
+  const ranked = clauses
+    .map((c, i) => ({ c, score: cosine(vectors[0], vectors[i + 1]) }))
+    .sort((a, b) => b.score - a.score);
+  const top = ranked.slice(0, k).map((x) => x.c);
+  // A clause whose title shares a word with the question is never dropped by a
+  // similarity score: "lock-in" in the question and "Lock-in Period" in a title
+  // is an exact match, and retrieval should not be able to lose it.
+  const words = new Set(
+    String(question || '')
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}\s-]/gu, ' ')
+      .split(/\s+/)
+      .filter((w) => w.length >= 4)
+  );
+  for (const c of clauses) {
+    if (top.includes(c)) continue;
+    const title = String(c.title || '').toLowerCase();
+    for (const w of words) {
+      if (title.includes(w)) {
+        top.push(c);
+        break;
+      }
+    }
+  }
+  return top.slice(0, k + 4);
+}
+
 export async function run(req) {
   if (req.method !== 'POST') return fail(405, 'method', 'POST a question to this endpoint.');
 
@@ -179,6 +231,14 @@ export async function run(req) {
     }
 
     const allowed = allowedNumbers(analysis);
+    // Which clauses the model is allowed to read for this question.
+    let scoped = analysis;
+    try {
+      const picked = await clausesForQuestion(analysis, question);
+      if (picked.length >= 4 && picked.length < analysis.clauses.length) scoped = { ...analysis, clauses: picked };
+    } catch {
+      /* embeddings unavailable: send every clause, exactly as before */
+    }
     let answer = '';
     let ids = [];
     let inDocument = true;
@@ -202,7 +262,7 @@ export async function run(req) {
 
     let result;
     try {
-      result = accept((await ask(askMessages(analysis, question, lang))).data);
+      result = accept((await ask(askMessages(scoped, question, lang))).data);
     } catch (err) {
       if (err?.code === 'credit_exhausted' || err?.code === 'auth' || err?.code === 'no_key') throw err;
       note = 'The model could not answer, so the question was left unanswered rather than guessed at.';
@@ -218,7 +278,7 @@ export async function run(req) {
       const match = clauseFor(analysis, question);
       if (match) {
         const pointed = await ask([
-          ...askMessages(analysis, question, lang),
+          ...askMessages(scoped, question, lang),
           {
             role: 'user',
             content:
@@ -235,7 +295,7 @@ export async function run(req) {
 
     if (result.text && (result.bad.length || result.drifted || !result.known.length) && result.inDocument) {
       const retry = await ask([
-        ...askMessages(analysis, question, lang),
+        ...askMessages(scoped, question, lang),
         { role: 'assistant', content: JSON.stringify({ answer: result.text, clause_ids: result.known, in_document: true }) },
         {
           role: 'user',
@@ -260,7 +320,7 @@ export async function run(req) {
     // empty answer to a question the document does answer is the worst outcome.
     if ((!result.text || result.bad.length) && result.inDocument !== false) {
       const bare = await ask([
-        ...askMessages(analysis, question, lang),
+        ...askMessages(scoped, question, lang),
         {
           role: 'user',
           content:
@@ -291,7 +351,7 @@ export async function run(req) {
     // being a refusal: the clause reasoning works in English, the language step is
     // the only part that fails, so the two are separated.
     if ((!result.text || result.bad.length || result.drifted) && result.inDocument !== false && languageFor(lang).code !== 'en-IN') {
-      const english = await ask(askMessages(analysis, question, 'en-IN')).catch(() => null);
+      const english = await ask(askMessages(scoped, question, 'en-IN')).catch(() => null);
       if (english) {
         const plain = accept(english.data);
         if (plain.text && plain.bad.length === 0 && plain.known.length) {
@@ -310,7 +370,7 @@ export async function run(req) {
     const wordCount = (text) => String(text || '').trim().split(/\s+/).filter(Boolean).length;
     if (result.text && wordCount(result.text) > 110) {
       const short = await ask([
-        ...askMessages(analysis, question, lang),
+        ...askMessages(scoped, question, lang),
         { role: 'assistant', content: JSON.stringify({ answer: result.text, clause_ids: result.known, in_document: true }) },
         {
           role: 'user',
