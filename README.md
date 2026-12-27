@@ -315,3 +315,8 @@ conversation rather than replying, and the webhook pointed at `/api/whatsapp` wi
 downloads (the document someone forwards) need the media endpoint plus a signed URL, which the current code
 acknowledges but does not yet fetch.
 
+## Where this code lives
+
+Vercel builds production from **gitlab.com/sandeeprawat-pd/policy-decoder**, branch `main`.
+**github.com/sandeeprawat/Policy-Decoder** is a mirror of the same `main`, kept current because the
+hackathon leaderboard reads public GitHub repos. Both heads are the same commit.
