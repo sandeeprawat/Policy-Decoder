@@ -1,10 +1,10 @@
-# Policy Decoder
+# FinePrint
 
 **Live app: https://policy-decoder-psi.vercel.app** · **Demo: https://policy-decoder-psi.vercel.app/demo.mp4** (15 seconds, plays in the browser, no sign-in; the same clip is on Drive at https://drive.google.com/file/d/1M2u5_eQ60bAxTaLnlEZGwpAUNg69Ff1U/view) · **Walkthrough: https://policy-decoder-psi.vercel.app/demo-walkthrough.mp4** (82 seconds, captioned, recorded from the deployed site)
 
 ![A finished analysis: the spoken verdict, the clause pinned to its page, and what the tenancy costs](docs/screenshot.png)
 
-You are about to sign a rental agreement or a loan paper. Policy Decoder reads it from your side of the table,
+You are about to sign a rental agreement or a loan paper. FinePrint reads it from your side of the table,
 pins every clause that can cost you money to the page it is on, prices each one in rupees with the arithmetic shown,
 and reads you a verdict in your language, then answers your questions about it out loud.
 
@@ -23,7 +23,7 @@ Tamil. Nothing is mocked in that path: Document AI extracts, Sarvam 105B writes,
 | **`saaras:v4` (speech to text)** | Transcribes the reader's spoken question in the language they picked. |
 | **Bulbul v4 Flash (`bulbul:v4-flash`)** | Speaks the verdict and the answer in Hindi, Tamil, Telugu, Marathi, Kannada, Gujarati or English. |
 
-Upload a rental agreement, a loan paper, a job offer or an insurance policy. Policy Decoder finds the clauses that
+Upload a rental agreement, a loan paper, a job offer or an insurance policy. FinePrint finds the clauses that
 cost you money or tie your hands, pins every one of them to its page, prices each in rupees, flags what is unusual
 for that kind of document, and reads you a thirty-second verdict in Hindi.
 

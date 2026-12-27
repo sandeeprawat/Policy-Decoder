@@ -56,7 +56,7 @@ figure is printed."
 
 Screen: back to the top of the results.
 
-Say: "Document AI for the structure, Sarvam 105B for the reasoning, Bulbul for the voice. Policy Decoder."
+Say: "Document AI for the structure, Sarvam 105B for the reasoning, Bulbul for the voice. FinePrint."
 
 ## If you do the live upload instead
 

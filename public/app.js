@@ -386,7 +386,7 @@ function whatsappMessage(link) {
   const a = state.data?.analysis;
   const kind = a?.document?.type_label || 'document';
   const top = a?.clauses?.find((c) => c.exposure_inr > 0);
-  const bits = [`Policy Decoder read this ${kind.toLowerCase()} and pinned every clause that costs money to its page.`];
+  const bits = [`FinePrint read this ${kind.toLowerCase()} and pinned every clause that costs money to its page.`];
   if (top) bits.push(`Biggest one: ${top.title}${top.number ? ` (clause ${top.number})` : ''} on page ${top.page}, about ${inr(top.exposure_inr)}.`);
   bits.push('Open it here, no sign-up:');
   return `${bits.join(' ')}\n${link}`;

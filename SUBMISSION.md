@@ -5,14 +5,14 @@ send. Keep the numbers and links as they are here and they will stay true.
 
 ## One line
 
-Policy Decoder reads a rental agreement or a loan paper from the reader's side of the
+FinePrint reads a rental agreement or a loan paper from the reader's side of the
 table, pins every clause that can cost them money to the page it is on, prices it in
 rupees with the arithmetic shown, and reads the verdict aloud in their language.
 
 ## The short paragraph
 
 Most people sign a rental agreement or a loan paper without reading it, because reading
-it does not tell them what it costs. Policy Decoder does the reading and the arithmetic:
+it does not tell them what it costs. FinePrint does the reading and the arithmetic:
 Sarvam Document AI extracts every clause with its page anchor, the rupee exposure is
 computed in code rather than guessed by a model, Sarvam 105B writes the plain-language
 finding for each clause and the spoken verdict, and Bulbul reads that verdict in the
@@ -22,7 +22,7 @@ those are the two documents where a missed clause costs a month's pay.
 
 ## Details a form will ask for
 
-- Project: Policy Decoder
+- Project: FinePrint
 - Track: Save More Money
 - Team: solo, Sandeep Rawat
 - Live app: https://policy-decoder-psi.vercel.app
@@ -65,7 +65,7 @@ as an error.
 
 ## Discord post, if it is wanted
 
-> Policy Decoder, Save More Money track. Upload a rental agreement or a loan paper and it
+> FinePrint, Save More Money track. Upload a rental agreement or a loan paper and it
 > pins every clause that can cost you money to its page, prices it in rupees with the
 > arithmetic shown, and reads you the verdict in Hindi, Tamil, Telugu, Marathi, Kannada or
 > Gujarati. Document AI extracts, Sarvam 105B writes, Bulbul speaks, Saaras hears your

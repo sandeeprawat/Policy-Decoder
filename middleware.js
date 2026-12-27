@@ -70,7 +70,7 @@ function loginPage(user, pass, { wrong = false } = {}) {
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Policy Decoder — demo access</title>
+<title>FinePrint — demo access</title>
 <style>
   :root { color-scheme: light; }
   * { box-sizing: border-box; }
@@ -98,7 +98,7 @@ function loginPage(user, pass, { wrong = false } = {}) {
 </head>
 <body>
   <div class="card">
-    <div class="brand"><span class="mark">&sect;</span> Policy Decoder</div>
+    <div class="brand"><span class="mark">&sect;</span> FinePrint</div>
     <h1>Demo access</h1>
     <p>This is a hackathon demo, so the door is open on purpose. The credentials are printed right here.</p>
     <div class="creds">
