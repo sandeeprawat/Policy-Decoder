@@ -539,8 +539,12 @@ function renderVerdict() {
   const L = state.languages.find((l) => l.code === (d.language || state.lang));
   if (L) $('verdict-lang').textContent = L.name;
   const tag = $('verdict-source');
-  tag.textContent = d.verdict_source === 'fallback' ? 'composed in code' : 'written by Sarvam 105B';
-  tag.className = `tag ${d.verdict_source === 'fallback' ? 'fallback' : 'model'}`;
+  // Say which Sarvam product actually wrote this verdict. A translated one is
+  // Sarvam Translate's work, not 105B's, and the reader can see the difference.
+  const src = (perLang && perLang.source) || d.verdict_source;
+  tag.textContent =
+    src === 'fallback' ? 'composed in code' : src === 'translated' ? 'translated by Sarvam Translate' : 'written by Sarvam 105B';
+  tag.className = `tag ${src === 'fallback' ? 'fallback' : 'model'}`;
   const note = $('verdict-note');
   // The worked samples ship with one recorded verdict, in Hindi. If the reader
   // picked another language and then opened a sample, say so here rather than
