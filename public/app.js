@@ -800,8 +800,15 @@ async function runLive(file) {
     // The document knows what language it is written in (Sarvam Language
     // Identification). Unless the reader has already chosen one, open in that
     // language: a Bengali rental agreement should not start in Hindi.
+    //
+    // English is the exception, and it was a real defect: the picker opens on
+    // Hindi, a Hindi reader leaves it there, and an English document then had
+    // the picker silently switched to English - so a reader who chose Hindi got
+    // an English verdict, English findings and an English share card. Detection
+    // may move a reader to the language the document is written in, never away
+    // from the one already showing on their screen.
     const detected = analysis?.document?.detected_language;
-    if (detected && !state.langPicked && state.languages.some((l) => l.code === detected)) {
+    if (detected && detected !== 'en-IN' && !state.langPicked && state.languages.some((l) => l.code === detected)) {
       state.lang = detected;
       const sel = $('lang');
       if (sel) sel.value = detected;
