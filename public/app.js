@@ -168,10 +168,11 @@ function renderAll(data) {
   renderMethod();
   renderShare();
   renderQuestions();
-  if (data.audio) {
+  const sampleAudio = data.verdicts && data.verdicts[state.lang] ? data.verdicts[state.lang].audio : null;
+  if (sampleAudio || data.audio) {
     if (state.audioUrl && state.audioUrl.startsWith('blob:')) URL.revokeObjectURL(state.audioUrl);
-    state.audioUrl = data.audio;
-    $('verdict-audio').src = data.audio;
+    state.audioUrl = sampleAudio || data.audio;
+    $('verdict-audio').src = state.audioUrl;
   }
   // The stored sample costs nothing, so the live question path stays off for it.
   $('ask-card').hidden = Boolean(data.source);
