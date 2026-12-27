@@ -662,7 +662,31 @@ function renderFindings() {
 
 function renderFlags() {
   const a = state.data.analysis;
-  const flags = a.red_flags || [];
+  // A stored sample carries the flags as they were generated, before they were
+  // grouped, so the grouping is applied here as well: one line per issue,
+  // naming every clause and page behind it.
+  const raw = a.red_flags || [];
+  const byLabel = new Map();
+  const flags = [];
+  for (const f of raw) {
+    const seen = byLabel.get(f.label);
+    if (seen) {
+      if (f.clause_id && !seen.clause_ids.includes(f.clause_id)) seen.clause_ids.push(f.clause_id);
+      if (f.page && !seen.pages.includes(f.page)) seen.pages.push(f.page);
+      seen.exposure_inr = Math.max(seen.exposure_inr || 0, f.exposure_inr || 0) || null;
+      continue;
+    }
+    const entry = {
+      label: f.label,
+      page: f.page,
+      clause_id: f.clause_id,
+      clause_ids: f.clause_id ? [f.clause_id] : [],
+      pages: f.page ? [f.page] : [],
+      exposure_inr: f.exposure_inr || null,
+    };
+    byLabel.set(f.label, entry);
+    flags.push(entry);
+  }
   const card = $('flags-card');
   if (!flags.length) {
     card.hidden = true;
