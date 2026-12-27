@@ -523,7 +523,14 @@ function renderQuestions() {
 
 function renderVerdict() {
   const d = state.data;
-  $('verdict-text').textContent = d.verdict_hi || '';
+  // The worked samples carry a recorded verdict in every language the app
+  // offers, so picking a language and opening a sample really is that language.
+  const perLang = d.verdicts ? d.verdicts[state.lang] : null;
+  $('verdict-text').textContent = (perLang && perLang.text) || d.verdict_hi || '';
+  if (perLang && perLang.audio) {
+    state.audioUrl = perLang.audio;
+    $('verdict-audio').src = perLang.audio;
+  }
   const L = state.languages.find((l) => l.code === (d.language || state.lang));
   if (L) $('verdict-lang').textContent = L.name;
   const tag = $('verdict-source');
@@ -534,7 +541,7 @@ function renderVerdict() {
   // picked another language and then opened a sample, say so here rather than
   // letting them think the language choice was ignored.
   const sampleLang = d.source ? (d.source.language || 'hi-IN') : null;
-  const sampleMismatch = sampleLang && sampleLang !== (d.language || state.lang);
+  const sampleMismatch = sampleLang && sampleLang !== (d.language || state.lang) && !perLang;
   if (d.verdict_note) {
     note.hidden = false;
     note.textContent = d.verdict_note;
@@ -914,6 +921,11 @@ document.querySelectorAll('#doc-types .chip').forEach((chip) => {
         if (L) $('verdict-lang').textContent = L.name;
         const al = $('ask-lang');
         if (al) al.textContent = L ? `in ${L.english}` : '';
+        // A worked sample is already read: swap in its verdict for the picked
+        // language instead of asking the reader to run the document again.
+        if (state.data && state.data.verdicts && state.data.verdicts[state.lang]) {
+          renderVerdict();
+        }
       });
       const L = cfg.languages.find((l) => l.code === state.lang);
       if (L) {
