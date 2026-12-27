@@ -43,7 +43,15 @@ export async function run(req) {
     // Findings.
     let findings = [];
     try {
-      const f = await chatJSON({ messages: findingsMessages(analysis, lang), schema: FINDINGS_SCHEMA, name: 'policy_findings' });
+      const f = await chatJSON({
+        messages: findingsMessages(analysis, lang),
+        schema: FINDINGS_SCHEMA,
+        name: 'policy_findings',
+        // Malayalam and Bengali cost far more tokens per sentence than Hindi,
+        // and a findings call cut off mid-JSON loses every card.
+        maxTokens: 3200,
+        attempts: 2,
+      });
       findings = keepKnownClauses(f.data?.findings, analysis, allowed);
     } catch (err) {
       if (err?.code === 'credit_exhausted' || err?.code === 'auth' || err?.code === 'no_key') throw err;

@@ -84,7 +84,7 @@ for (const code of wanted) {
     row.answer_fit = Number(scriptFit(answer, code).fit.toFixed(2));
     row.answer_ok = Boolean(answer) && !row.answer_drift;
 
-    const fnd = await chatJSON({ messages: findingsMessages(analysis, code), schema: FINDINGS_SCHEMA, name: 'policy_findings', maxTokens: 2400, temperature: 0.25 });
+    const fnd = await chatJSON({ messages: findingsMessages(analysis, code), schema: FINDINGS_SCHEMA, name: 'policy_findings', maxTokens: 3200, temperature: 0.25 });
     const ftext = (fnd.data?.findings || []).map((f) => f.why_it_costs || '').join(' ');
     row.findings_fit = Number(scriptFit(ftext, code).fit.toFixed(2));
     row.findings_ok = row.findings_fit >= 0.5;
