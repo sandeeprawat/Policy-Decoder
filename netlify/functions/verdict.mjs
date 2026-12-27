@@ -3,7 +3,7 @@
 // checked: an unknown clause id or an invented number is rejected, retried
 // once, then replaced by a code-composed script.
 
-import { chatJSON } from '../../lib/sarvam.mjs';
+import { chatJSON, translateText } from '../../lib/sarvam.mjs';
 import { FINDINGS_SCHEMA, SCRIPT_SCHEMA } from '../../lib/schema.mjs';
 import {
   findingsMessages,
@@ -106,6 +106,40 @@ export async function run(req) {
     } catch (err) {
       if (err?.code === 'credit_exhausted' || err?.code === 'auth' || err?.code === 'no_key') throw err;
       note = `The spoken script could not be generated (${err?.message || 'model error'}), so the verdict was composed from the computed figures instead.`;
+    }
+
+    // Some languages the model will not write on its own: Odia came back as a
+    // description of the task, Bengali drifted into Devanagari. Sarvam Translate
+    // is the reliable second path: an English draft goes in, the same verdict
+    // comes back in the reader's script with the figures untouched and the
+    // rupee word in that language.
+    if (!verdict && lang !== 'en-IN') {
+      try {
+        const en = await chatJSON({
+          messages: scriptMessages(analysis, 'en-IN'),
+          schema: SCRIPT_SCHEMA,
+          name: 'policy_script',
+          maxTokens: 1600,
+          temperature: 0.35,
+        });
+        const draft = String(en.data?.verdict_hi || '').replace(/\b(\w+)\s+\1\b/gi, '$1').replace(/\s+/g, ' ').trim();
+        if (draft && !inventedNumbers(draft, allowed).length) {
+          const translated = await translateText({ text: draft, target: lang, source: /[A-Za-z]/.test(draft) ? 'en-IN' : 'auto' });
+          const badT = inventedNumbers(translated, allowed);
+          if (translated && !wrongScript(translated, lang) && !badT.length) {
+            return json({
+              findings,
+              verdict_hi: translated,
+              language: lang,
+              source: 'translated',
+              note: 'The verdict was written in English and translated by Sarvam Translate, because the model would not write this language cleanly on its own.',
+              voice_token: voiceToken(translated, lang),
+            });
+          }
+        }
+      } catch (err) {
+        if (err?.code === 'credit_exhausted' || err?.code === 'auth' || err?.code === 'no_key') throw err;
+      }
     }
 
     if (!verdict) {

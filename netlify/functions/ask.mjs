@@ -7,7 +7,7 @@
 // does not cover the question. Any answer naming a clause that does not exist,
 // or a number that is not in the document or computed in code, is rejected.
 
-import { chatJSON, transcribe, speak } from '../../lib/sarvam.mjs';
+import { chatJSON, transcribe, speak, translateText } from '../../lib/sarvam.mjs';
 import { ANSWER_SCHEMA } from '../../lib/schema.mjs';
 import { askMessages, allowedNumbers, inventedNumbers } from '../../lib/verdict.mjs';
 import { languageFor, isLanguage, wrongScript, DEFAULT_LANGUAGE } from '../../lib/languages.mjs';
@@ -44,29 +44,15 @@ function cleanAnswer(text) {
 async function translateAnswer(text, lang) {
   const L = languageFor(lang);
   if (!text || L.code === 'en-IN') return '';
-  const translated = await chatJSON({
-    messages: [
-      {
-        role: 'system',
-        content:
-          `Translate the answer into ${L.english}, written in ${L.script} script only. ` +
-          'Keep every number, rupee amount and clause reference exactly as it is. Do not add advice. ' +
-          'Return one field, answer.',
-      },
-      { role: 'user', content: JSON.stringify({ answer: text }) },
-    ],
-    schema: {
-      type: 'object',
-      additionalProperties: false,
-      required: ['answer'],
-      properties: { answer: { type: 'string' } },
-    },
-    name: 'policy_answer_translation',
-    maxTokens: 700,
-    temperature: 0.2,
-  }).catch(() => null);
-  const moved = cleanAnswer(translated?.data?.answer);
-  return moved && !wrongScript(moved, lang) ? moved : '';
+  try {
+    // Sarvam Translate with auto-detected source: the answer may have come back
+    // in Hindi, in English, or half in each, and the reader still needs it in
+    // the language they picked.
+    const moved = cleanAnswer(await translateText({ text, target: L.code, source: 'auto' }));
+    return moved && !wrongScript(moved, lang) ? moved : '';
+  } catch {
+    return '';
+  }
 }
 
 export async function run(req) {

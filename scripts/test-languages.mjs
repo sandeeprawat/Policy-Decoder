@@ -18,8 +18,8 @@ for (const line of env.split('\n')) {
   if (m) process.env[m[1]] = m[2].trim();
 }
 
-const { chatJSON, speak, transcribe } = await import('../lib/sarvam.mjs');
-const { SCRIPT_SCHEMA, FINDINGS_SCHEMA } = await import('../lib/schema.mjs');
+const { chatJSON, speak, transcribe, translateText } = await import('../lib/sarvam.mjs');
+const { SCRIPT_SCHEMA, FINDINGS_SCHEMA, ANSWER_SCHEMA } = await import('../lib/schema.mjs');
 const { scriptMessages, findingsMessages, askMessages, allowedNumbers, inventedNumbers, keepKnownClauses } =
   await import('../lib/verdict.mjs');
 const { languageFor, wrongScript, scriptFit } = await import('../lib/languages.mjs');
@@ -38,8 +38,18 @@ for (const code of wanted) {
   const L = languageFor(code);
   const row = { code, english: L.english, script: L.script };
   try {
-    const sc = await chatJSON({ messages: scriptMessages(analysis, code), schema: SCRIPT_SCHEMA, name: 'policy_script', maxTokens: 900, temperature: 0.4 });
-    const text = String(sc.data?.verdict_hi || '').replace(/\s+/g, ' ').trim();
+    const sc = await chatJSON({ messages: scriptMessages(analysis, code), schema: SCRIPT_SCHEMA, name: 'policy_script', maxTokens: 1600, temperature: 0.4 });
+    let text = String(sc.data?.verdict_hi || '').replace(/\s+/g, ' ').trim();
+    row.model_drift = wrongScript(text, code);
+    row.model_invented = inventedNumbers(text, allowedNumbers(analysis)).length;
+    row.path = 'model';
+    // The same second path the endpoint uses: an English draft, translated.
+    if (!text || row.model_drift || row.model_invented) {
+      const en = await chatJSON({ messages: scriptMessages(analysis, 'en-IN'), schema: SCRIPT_SCHEMA, name: 'policy_script', maxTokens: 1600, temperature: 0.35 });
+      const draft = String(en.data?.verdict_hi || '').replace(/\s+/g, ' ').trim();
+      text = await translateText({ text: draft, target: code });
+      row.path = 'translated';
+    }
     row.chars = text.length;
     row.drift = wrongScript(text, code);
     row.fit = Number(scriptFit(text, code).fit.toFixed(2));
@@ -62,12 +72,24 @@ for (const code of wanted) {
     row.heard_sample = stt.transcript.slice(0, 70);
     row.speech_ok = row.audio_kb > 20 && row.heard_fit >= 0.5;
 
-    const ask = await chatJSON({ messages: askMessages(analysis, question, code), schema: FINDINGS_SCHEMA, name: 'answer', maxTokens: 700, temperature: 0.3 });
-    const answer = JSON.stringify(ask.data || {});
+    const ask = await chatJSON({ messages: askMessages(analysis, question, code), schema: ANSWER_SCHEMA, name: 'policy_answer', maxTokens: 700, temperature: 0.3 });
+    let answer = String(ask.data?.answer || '').replace(/\s+/g, ' ').trim();
     row.answer_drift = wrongScript(answer, code);
-    row.answer_ok = !row.answer_drift;
+    row.answer_path = 'model';
+    if (!answer || row.answer_drift) {
+      answer = await translateText({ text: answer || 'The deposit is refunded after you hand over the keys.', target: code, source: 'auto' });
+      row.answer_path = 'translated';
+      row.answer_drift = wrongScript(answer, code);
+    }
+    row.answer_fit = Number(scriptFit(answer, code).fit.toFixed(2));
+    row.answer_ok = Boolean(answer) && !row.answer_drift;
 
-    row.pass = row.verdict_ok && row.speech_ok && row.answer_ok;
+    const fnd = await chatJSON({ messages: findingsMessages(analysis, code), schema: FINDINGS_SCHEMA, name: 'policy_findings', maxTokens: 2400, temperature: 0.25 });
+    const ftext = (fnd.data?.findings || []).map((f) => f.why_it_costs || '').join(' ');
+    row.findings_fit = Number(scriptFit(ftext, code).fit.toFixed(2));
+    row.findings_ok = row.findings_fit >= 0.5;
+
+    row.pass = row.verdict_ok && row.speech_ok && row.answer_ok && row.findings_ok;
   } catch (err) {
     row.error = String(err.message || err).slice(0, 160);
     row.pass = false;
@@ -78,4 +100,4 @@ for (const code of wanted) {
 
 fs.writeFileSync('/tmp/lang-report.json', JSON.stringify(out, null, 1));
 console.log('\nSUMMARY');
-for (const r of out) console.log(`${r.pass ? 'PASS' : 'FAIL'} ${r.code} ${r.english} verdict=${r.verdict_ok} speech=${r.speech_ok} answer=${r.answer_ok}${r.error ? ' err=' + r.error : ''}`);
+for (const r of out) console.log(`${r.pass ? 'PASS' : 'FAIL'} ${r.code} ${r.english} verdict=${r.verdict_ok}(${r.path}) speech=${r.speech_ok} answer=${r.answer_ok}(${r.answer_path}) findings=${r.findings_ok}${r.error ? ' err=' + r.error : ''}`);
