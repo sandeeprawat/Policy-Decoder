@@ -667,12 +667,18 @@ function renderContradictions() {
     return;
   }
   card.hidden = false;
+  // A document arguing with itself is a finding in its own right, not two
+  // separate flags: both clauses, both pages, and what the disagreement costs.
   $('contradictions').innerHTML = list
     .map(
       (x) => `
     <div class="contradiction">
-      ${escapeHtml(x.issue)}
-      <div class="pages">page ${x.page_a ?? '?'} and page ${x.page_b ?? '?'}</div>
+      <strong>${escapeHtml(x.title_a || 'One clause')} and ${escapeHtml(x.title_b || 'another clause')} disagree</strong>
+      <div>${escapeHtml(x.issue)}</div>
+      ${x.consequence ? `<div class="muted">${escapeHtml(x.consequence)}</div>` : ''}
+      <div class="pages">page ${x.page_a ?? '?'} · clause ${escapeHtml(String(x.clause_a_id || ''))} &nbsp;vs&nbsp; page ${
+        x.page_b ?? '?'
+      } · clause ${escapeHtml(String(x.clause_b_id || ''))}${x.exposure_inr ? ` · ${inr(x.exposure_inr)} at stake` : ''}</div>
     </div>`
     )
     .join('');

@@ -35,7 +35,14 @@ export async function run(req) {
     const contradictions = keepKnownContradictions(data?.contradictions, analysis).map((c) => {
       const a = analysis.clauses.find((x) => x.id === c.clause_a_id);
       const b = analysis.clauses.find((x) => x.id === c.clause_b_id);
-      return { ...c, page_a: a?.page ?? null, page_b: b?.page ?? null };
+      return {
+        ...c,
+        page_a: a?.page ?? null,
+        page_b: b?.page ?? null,
+        title_a: a?.title ?? null,
+        title_b: b?.title ?? null,
+        exposure_inr: Math.max(a?.exposure_inr || 0, b?.exposure_inr || 0) || null,
+      };
     });
     return json({ contradictions });
   } catch (err) {

@@ -59,7 +59,7 @@
       <button class="btn ghost" id="try-loan" data-sample="loan">See a loan agreement worked</button>
       <button class="btn ghost" id="try-insurance" data-sample="insurance">Insurance policy</button>
       <label class="btn ghost" for="file-input">Upload your document</label>
-      <input id="file-input" type="file" accept="application/pdf" hidden />
+      <input id="file-input" type="file" accept="application/pdf,.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden />
     </div>
     <p class="fineprint">
       The worked examples are real public documents - a residential rental agreement and a home loan agreement - read
@@ -83,17 +83,17 @@
         <label class="field-label" for="sum-insured">Sum insured, if your document does not state it (₹)</label>
         <input class="field" id="sum-insured" type="number" min="10000" step="10000" value="500000" />
       </div>
-      <div class="upload-meta" id="upload-meta">PDF, up to 6 pages, 6 MB.</div>
+      <div class="upload-meta" id="upload-meta">PDF or Word (.docx), up to 6 pages, 6 MB.</div>
     </div>
     <div class="drop" id="drop">
-      <strong>Drop a PDF here</strong>
+      <strong>Drop a PDF or a Word file here</strong>
       <span>or use the upload button above</span>
     </div>
   </section>
 
   <section class="panel progress" id="progress" hidden>
     <ol class="steps" id="steps">
-      <li data-step="upload">Reading the PDF</li>
+      <li data-step="upload">Reading the document</li>
       <li data-step="extract">Extracting clauses with Document AI</li>
       <li data-step="price">Pricing every clause in code</li>
       <li data-step="findings">Writing the plain-English findings</li>

@@ -20,7 +20,7 @@ export async function run(req) {
   } catch {
     return fail(400, 'upload', 'Could not read the upload.');
   }
-  const file = form.get('file');
+  let file = form.get('file');
   if (!file || typeof file === 'string') return fail(400, 'upload', 'No file in the request.');
 
   const bytes = new Uint8Array(await file.arrayBuffer());
@@ -29,14 +29,34 @@ export async function run(req) {
     return fail(413, 'too_large', `That file is ${(bytes.byteLength / 1048576).toFixed(1)} MB. The limit is 6 MB.`);
   }
 
-  let pages;
-  try {
-    const pdf = await PDFDocument.load(bytes, { ignoreEncryption: true, updateMetadata: false });
-    pages = pdf.getPageCount();
-  } catch {
-    return fail(415, 'not_pdf', 'That does not read as a PDF. Export the policy as a PDF and try again.');
+  // Word files go straight to Document AI, which paginates them itself and
+  // reports the page count back in usage.pages_processed. There is no converter
+  // in this path on purpose: converting would cost a step and lose nothing that
+  // Document AI needs.
+  const name = String(file.name || 'document.pdf');
+  const docxMime = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+  const isDocx = file.type === docxMime || /\.docx$/i.test(name);
+  if (isDocx && !/\.docx$/i.test(name)) {
+    // A .docx that arrives without its extension is still a .docx; give the
+    // extractor a filename it can trust.
+    file = new File([bytes], `${name}.docx`, { type: docxMime });
   }
-  if (!pages) return fail(415, 'not_pdf', 'The PDF has no pages.');
+
+  let pages;
+  if (isDocx) {
+    // Pages are only known after the extractor runs, so the allowance is
+    // estimated from size: about one page per 20 KB of Word file, never more
+    // than the page cap. It is an estimate for the ledger, not a refusal.
+    pages = Math.min(MAX_PAGES, Math.max(1, Math.ceil(bytes.byteLength / 20000)));
+  } else {
+    try {
+      const pdf = await PDFDocument.load(bytes, { ignoreEncryption: true, updateMetadata: false });
+      pages = pdf.getPageCount();
+    } catch {
+      return fail(415, 'not_pdf', 'That reads as neither a PDF nor a Word file. Export it as one of those and try again.');
+    }
+  }
+  if (!pages) return fail(415, 'not_pdf', 'That document has no pages.');
   if (pages > MAX_PAGES) {
     return fail(
       422,
@@ -57,7 +77,7 @@ export async function run(req) {
     const job = await startExtractJob({
       bytes,
       filename: file.name || 'document.pdf',
-      mime: file.type || 'application/pdf',
+      mime: isDocx ? docxMime : file.type || 'application/pdf',
       schema: EXTRACT_SCHEMA,
       language: 'en-IN',
       mode: 'basic',
