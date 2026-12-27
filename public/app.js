@@ -515,9 +515,20 @@ function renderVerdict() {
   tag.textContent = d.verdict_source === 'fallback' ? 'composed in code' : 'written by Sarvam 105B';
   tag.className = `tag ${d.verdict_source === 'fallback' ? 'fallback' : 'model'}`;
   const note = $('verdict-note');
+  // The worked samples ship with one recorded verdict, in Hindi. If the reader
+  // picked another language and then opened a sample, say so here rather than
+  // letting them think the language choice was ignored.
+  const sampleLang = d.source ? (d.source.language || 'hi-IN') : null;
+  const sampleMismatch = sampleLang && sampleLang !== (d.language || state.lang);
   if (d.verdict_note) {
     note.hidden = false;
     note.textContent = d.verdict_note;
+  } else if (sampleMismatch) {
+    const want = state.languages.find((l) => l.code === state.lang);
+    note.hidden = false;
+    note.textContent =
+      `This worked sample ships with the verdict recorded when it was read, in ${(state.languages.find((l) => l.code === sampleLang) || {}).english || 'Hindi'}. ` +
+      `Upload your own document to hear it in ${want ? want.english : 'your language'}.`;
   } else {
     note.hidden = true;
   }
