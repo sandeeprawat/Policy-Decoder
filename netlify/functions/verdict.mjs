@@ -89,6 +89,12 @@ export async function run(req) {
       verdict = String(s.data?.verdict_hi || '').replace(/\b(\w+)\s+\1\b/gi, '$1').replace(/\s+/g, ' ').trim();
       // A script that drifted is as wrong as an invented number: it would be
       // read aloud in a language the reader did not pick.
+      // A live Bengali run read "c4" aloud: the model named an internal clause
+      // id, which the reader must never hear. Treated as a failed script.
+      if (verdict && /\bc\d+\b/i.test(verdict)) {
+        note = 'The script read an internal clause id aloud, so it was rewritten.';
+        verdict = '';
+      }
       if (verdict && wrongScript(verdict, lang)) {
         note = 'The script came back in the wrong script, so it was rewritten.';
         verdict = '';
