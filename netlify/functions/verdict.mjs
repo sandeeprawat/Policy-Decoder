@@ -170,7 +170,18 @@ export async function run(req) {
     }
 
     if (!verdict) {
-      const composed = fallbackVerdict(analysis, lang);
+      let composed = fallbackVerdict(analysis, lang);
+      // The code-composed script is written in Hindi or English. A Tamil reader
+      // on a 46-clause loan got English that way; translate the composed script
+      // too, so the fallback is still in the language they picked.
+      if (lang !== 'en-IN') {
+        try {
+          const moved = await translateText({ text: composed, target: lang, source: 'auto' });
+          if (moved && !wrongScript(moved, lang) && !inventedNumbers(moved, allowed).length) composed = moved;
+        } catch {
+          /* the composed script still says the numbers, in English */
+        }
+      }
       return json({ findings, verdict_hi: composed, language: lang, source: 'fallback', note, party_local: await localParty(analysis, lang), voice_token: voiceToken(composed, lang) });
     }
     return json({ findings, verdict_hi: verdict, language: lang, source: 'model', note, party_local: await localParty(analysis, lang), voice_token: voiceToken(verdict, lang) });
