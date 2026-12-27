@@ -3,6 +3,7 @@
 // first paid call.
 
 import { PDFDocument } from 'pdf-lib';
+import zlib from 'node:zlib';
 import { startExtractJob } from '../../lib/sarvam.mjs';
 import { EXTRACT_SCHEMA } from '../../lib/schema.mjs';
 import { MAX_PAGES, CREDIT_FLOOR_INR, EXTRACT_INR_PER_PAGE, TAIL_INR, canStartRun, recordRun } from '../../lib/budget.mjs';
@@ -10,6 +11,59 @@ import { json, fail, visitorId, sarvamFailure } from '../../lib/http.mjs';
 
 
 const MAX_BYTES = 6 * 1024 * 1024;
+
+
+/**
+ * The page count Word itself wrote into the file.
+ *
+ * The page cap exists because Document AI is billed per page, and a Word file
+ * used to get an estimate from its size: an 18 KB deed looked like one page while
+ * Document AI processed five, and a large Word file could have walked past the
+ * cap entirely. docProps/app.xml carries <Pages>, so the number is read from the
+ * file instead of guessed at. Anything unreadable falls back to a conservative
+ * size estimate.
+ */
+function docxPageCount(bytes) {
+  try {
+    const buf = Buffer.from(bytes);
+    // The central directory is the only place the sizes are guaranteed to be
+    // written: a Word file streamed out with a data descriptor leaves the local
+    // header's sizes at zero, which is why the first version of this read null.
+    let eocd = -1;
+    for (let i = buf.length - 22; i >= 0 && i > buf.length - 66000; i -= 1) {
+      if (buf.readUInt32LE(i) === 0x06054b50) {
+        eocd = i;
+        break;
+      }
+    }
+    if (eocd < 0) return null;
+    const count = buf.readUInt16LE(eocd + 10);
+    let p = buf.readUInt32LE(eocd + 16);
+    for (let n = 0; n < count && p + 46 <= buf.length; n += 1) {
+      if (buf.readUInt32LE(p) !== 0x02014b50) return null;
+      const method = buf.readUInt16LE(p + 10);
+      const compSize = buf.readUInt32LE(p + 20);
+      const nameLen = buf.readUInt16LE(p + 28);
+      const extraLen = buf.readUInt16LE(p + 30);
+      const commentLen = buf.readUInt16LE(p + 32);
+      const localOff = buf.readUInt32LE(p + 42);
+      const name = buf.subarray(p + 46, p + 46 + nameLen).toString('utf8');
+      if (name === 'docProps/app.xml') {
+        const lNameLen = buf.readUInt16LE(localOff + 26);
+        const lExtraLen = buf.readUInt16LE(localOff + 28);
+        const dataStart = localOff + 30 + lNameLen + lExtraLen;
+        const data = buf.subarray(dataStart, dataStart + compSize);
+        const xml = method === 0 ? data.toString('utf8') : zlib.inflateRawSync(data).toString('utf8');
+        const m = xml.match(/<Pages>(\d+)<\/Pages>/);
+        return m ? Number(m[1]) : null;
+      }
+      p += 46 + nameLen + extraLen + commentLen;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
 
 export async function run(req) {
   if (req.method !== 'POST') return fail(405, 'method', 'POST a PDF to this endpoint.');
@@ -44,10 +98,10 @@ export async function run(req) {
 
   let pages;
   if (isDocx) {
-    // Pages are only known after the extractor runs, so the allowance is
-    // estimated from size: about one page per 20 KB of Word file, never more
-    // than the page cap. It is an estimate for the ledger, not a refusal.
-    pages = Math.min(MAX_PAGES, Math.max(1, Math.ceil(bytes.byteLength / 20000)));
+    // The page count Word wrote into the file, so the cap and the ledger see the
+    // real size. A file that does not carry one falls back to a conservative
+    // size estimate rather than to a flattering one.
+    pages = docxPageCount(bytes) ?? Math.max(1, Math.ceil(bytes.byteLength / 8000));
   } else {
     try {
       const pdf = await PDFDocument.load(bytes, { ignoreEncryption: true, updateMetadata: false });
