@@ -40,11 +40,11 @@ html, body {
 .mark { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; background: var(--accent); color: #fff; font-size: 15px; }
 .top-note { color: var(--muted); font-size: 12.5px; letter-spacing: 0.02em; }
 
-.hero { padding: 54px 0 26px; max-width: 760px; }
-.hero h1 { font-size: clamp(30px, 4.4vw, 46px); line-height: 1.1; letter-spacing: -0.025em; margin: 0 0 16px; font-weight: 680; }
-.lede { font-size: 17.5px; color: var(--ink-2); margin: 0 0 26px; }
+.hero { padding: 54px 0 26px; max-width: 960px; }
+.hero h1 { font-size: clamp(30px, 4.4vw, 46px); line-height: 1.1; letter-spacing: -0.025em; margin: 0 0 16px; font-weight: 680; max-width: 760px; }
+.lede { font-size: 17.5px; color: var(--ink-2); margin: 0 0 26px; max-width: 700px; }
 .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
-.fineprint { color: var(--muted); font-size: 13px; margin: 18px 0 0; max-width: 720px; }
+.fineprint { color: var(--muted); font-size: 13px; margin: 18px 0 0; max-width: 700px; }
 
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
@@ -170,6 +170,7 @@ html, body {
   font-weight: 600;
   color: var(--ink-2);
   margin-right: 2px;
+  flex-basis: 100%;
 }
 .chip {
   appearance: none;

@@ -1,6 +1,6 @@
 # Policy Decoder
 
-**Live app: https://policy-decoder-psi.vercel.app** · **Two-minute demo: https://drive.google.com/file/d/1M2u5_eQ60bAxTaLnlEZGwpAUNg69Ff1U/view**
+**Live app: https://policy-decoder-psi.vercel.app** · **Demo: https://policy-decoder-psi.vercel.app/demo.mp4** (15 seconds, plays in the browser, no sign-in; the same clip is on Drive at https://drive.google.com/file/d/1M2u5_eQ60bAxTaLnlEZGwpAUNg69Ff1U/view)
 
 ![A finished analysis: the spoken verdict, the clause pinned to its page, and what the tenancy costs](docs/screenshot.png)
 

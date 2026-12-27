@@ -27,7 +27,7 @@ those are the two documents where a missed clause costs a month's pay.
 - Team: solo, Sandeep Rawat
 - Live app: https://policy-decoder-psi.vercel.app
 - Code: https://github.com/sandeeprawat/Policy-Decoder
-- Two-minute demo: https://drive.google.com/file/d/1M2u5_eQ60bAxTaLnlEZGwpAUNg69Ff1U/view
+- Demo: https://policy-decoder-psi.vercel.app/demo.mp4 (15 seconds, no sign-in; the same clip on Drive: https://drive.google.com/file/d/1M2u5_eQ60bAxTaLnlEZGwpAUNg69Ff1U/view)
 - Sarvam products used: Document AI, Sarvam 105B, Saaras, Bulbul
 - Indian languages, each run end to end on the live site: Hindi, Tamil, Telugu, Marathi,
   Kannada, Gujarati. English is also offered.

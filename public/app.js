@@ -183,7 +183,16 @@ function renderSummary() {
   const a = state.data.analysis;
   const doc = a.document;
   const kind = doc.type_label || 'Document';
-  const who = doc.insurer_or_lender || 'Issuer not read from the document';
+  // A rental or a loan does not name an insurer, and saying so reads like a
+  // failure. Name the side of the table the reading is done from instead.
+  const side = {
+    rental_agreement: "read from the tenant's side",
+    loan: "read from the borrower's side",
+    job_offer: "read from the candidate's side",
+    health_insurance: "read from the policyholder's side",
+  };
+  const who = doc.insurer_or_lender || side[doc.type] || 'read from your side of the table';
+  const isInsurance = doc.type === 'health_insurance';
   const product = doc.product_name ? ` · ${doc.product_name}` : '';
   const sumSource = { document: 'from the document', supplied: 'entered by you', assumed: 'assumed, not stated in the document' }[
     doc.sum_insured_source
@@ -196,7 +205,13 @@ function renderSummary() {
     dropped ? ` · ${dropped} clause${dropped === 1 ? '' : 's'} dropped for having no page anchor` : ' · every clause anchored to a page'
   }</div>
     </div>
-    <div class="stat"><div class="k">Sum insured</div><div class="v">${escapeHtml(doc.sum_insured_display)}</div><div class="doc-sub">${sumSource}</div></div>
+    ${
+      isInsurance
+        ? `<div class="stat"><div class="k">Sum insured</div><div class="v">${escapeHtml(doc.sum_insured_display)}</div><div class="doc-sub">${sumSource}</div></div>`
+        : doc.monthly_rent_inr > 0
+          ? `<div class="stat"><div class="k">Monthly rent</div><div class="v">${inr(doc.monthly_rent_inr)}</div><div class="doc-sub">from the document</div></div>`
+          : ''
+    }
     <div class="stat"><div class="k">Clauses priced</div><div class="v">${a.clauses_kept}</div></div>
     <div class="stat"><div class="k">${escapeHtml(doc.exposure_label || 'Worst case out of pocket')}</div><div class="v money">${inr(a.total_every_claim_inr)}</div></div>
     ${
@@ -661,7 +676,7 @@ function renderMethod() {
   } else if (docType === 'loan') {
     parts.push('Figures are worked from the loan amount printed in the agreement, with the stated rate applied over the stated term.');
   }
-  if (a.document.sum_insured_source !== 'document') {
+  if (a.document.sum_insured_source !== 'document' && a.document.type === 'health_insurance') {
     parts.push(
       `This document does not print a sum insured, so the figures use ${a.document.sum_insured_display} ` +
         `(${a.document.sum_insured_source === 'supplied' ? 'the amount you entered' : 'a default'}).`
