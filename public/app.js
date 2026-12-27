@@ -175,7 +175,11 @@ function renderAll(data) {
     $('verdict-audio').src = state.audioUrl;
   }
   // The stored sample costs nothing, so the live question path stays off for it.
-  $('ask-card').hidden = Boolean(data.source);
+  // The worked sample carries the same analysis a live run produces, so the
+  // spoken follow-up works on it too: a judge can ask a question out loud
+  // without spending one of the three live runs. A question costs one model
+  // call, which is capped per visitor.
+  $('ask-card').hidden = false;
   const first = data.analysis.clauses.find((c) => c.exposure_inr > 0) || data.analysis.clauses[0];
   if (first) focusClause(first.id);
 }
