@@ -4,7 +4,7 @@
 
 import { chatJSON } from '../../lib/sarvam.mjs';
 import { CONTRADICTION_SCHEMA } from '../../lib/schema.mjs';
-import { contradictionMessages, keepKnownContradictions } from '../../lib/verdict.mjs';
+import { contradictionMessages, keepKnownContradictions, repairsContradiction } from '../../lib/verdict.mjs';
 import { canModelCall, recordModelCall } from '../../lib/budget.mjs';
 import { json, fail, sarvamFailure, visitorId } from '../../lib/http.mjs';
 
@@ -32,7 +32,15 @@ export async function run(req) {
       maxTokens: 1200,
       temperature: 0.1,
     });
-    const contradictions = keepKnownContradictions(data?.contradictions, analysis).map((c) => {
+    // The repairs clash is decided in code: the model missed it on a real deed
+    // twice, once reporting nothing and once reporting an unrelated rent pair,
+    // and a tenant's most expensive ambiguity cannot depend on that.
+    const found = keepKnownContradictions(data?.contradictions, analysis);
+    const fixed = repairsContradiction(analysis);
+    if (fixed && !found.some((c) => [c.clause_a_id, c.clause_b_id].sort().join() === [fixed.clause_a_id, fixed.clause_b_id].sort().join())) {
+      found.unshift(fixed);
+    }
+    const contradictions = found.map((c) => {
       const a = analysis.clauses.find((x) => x.id === c.clause_a_id);
       const b = analysis.clauses.find((x) => x.id === c.clause_b_id);
       return {
