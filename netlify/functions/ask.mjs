@@ -29,11 +29,74 @@ function citations(analysis, ids) {
 // check and then had nothing to speak.
 const LETTERS = /[\u0900-\u097F\u0980-\u09FF\u0A80-\u0AFF\u0B80-\u0BFF\u0C00-\u0C7F\u0C80-\u0CFFA-Za-z]/g;
 
+// The model is told to name the clause ids it used, and it sometimes names them
+// in the spoken sentence too: one Hindi answer ended "... the clause ids used
+// are c6 and c5", which is exactly what a listener must not hear. A reader
+// should hear the subject and the page, so a sentence carrying an internal id
+// is dropped before the answer is spoken or shown.
+const CLAUSE_ID = /(^|[^\p{L}\p{N}])[cC]\d{1,3}(?![\p{L}\p{N}])/u;
+
+function dropClauseIds(text) {
+  return String(text || '')
+    .split(/(?<=[।.!?])\s+/u)
+    .filter((sentence) => !CLAUSE_ID.test(sentence))
+    .join(' ');
+}
+
+// Words that say nothing about the subject: they appear in every question and
+// would match every clause.
+const STOP = new Set(
+  ('what happens if i leave before the after can could will would must should do does did the and for with that this ' +
+    'there their they them then than my me you your about much many how who whom which when where why is are was were ' +
+    'be been being of to in on at by from it its not no yes a an as or so but also any some all one two three first ' +
+    'last end ends into out up down over under again more most other such only own same too very just tell told say says ' +
+    'document clause thing anything something need needs want wants get gets got give gives').split(/\s+/)
+);
+
+function subjectWords(text) {
+  return new Set(
+    String(text || '')
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}\s-]/gu, ' ')
+      .split(/\s+/)
+      .filter((w) => w.length >= 4 && !STOP.has(w))
+  );
+}
+
+// The clause that shares the question's subject, by title and type only: the
+// clause text mentions every topic in the document, so matching against it
+// would point at the wrong clause.
+function clauseFor(analysis, question) {
+  const asked = subjectWords(question);
+  if (!asked.size) return null;
+  let best = null;
+  let bestScore = 0;
+  for (const c of analysis.clauses || []) {
+    const words = subjectWords(`${c.title || ''} ${c.type || ''}`);
+    let score = 0;
+    for (const w of asked) {
+      for (const v of words) {
+        if (v === w || (w.length >= 5 && v.length >= 5 && v.slice(0, 5) === w.slice(0, 5))) {
+          score += 1;
+          break;
+        }
+      }
+    }
+    if (score > bestScore) {
+      bestScore = score;
+      best = c;
+    }
+  }
+  return bestScore >= 1 ? best : null;
+}
+
 function cleanAnswer(text) {
-  const cleaned = String(text || '')
-    .replace(/\s+/g, ' ')
-    .replace(/[*_#`]/g, '')
-    .trim();
+  const cleaned = dropClauseIds(
+    String(text || '')
+      .replace(/\s+/g, ' ')
+      .replace(/[*_#`]/g, '')
+      .trim()
+  ).trim();
   const letters = (cleaned.match(LETTERS) || []).length;
   return letters >= 8 ? cleaned : '';
 }
@@ -144,6 +207,30 @@ export async function run(req) {
       if (err?.code === 'credit_exhausted' || err?.code === 'auth' || err?.code === 'no_key') throw err;
       note = 'The model could not answer, so the question was left unanswered rather than guessed at.';
       result = { text: '', known: [], bad: [], inDocument: false };
+    }
+
+    // A question the document plainly answers sometimes comes back as "this
+    // document does not cover it": asking about leaving before the lock-in ends
+    // got that answer while the lock-in clause was sitting in the payload. When
+    // a clause shares the question's subject, point at it and ask once more
+    // before telling the reader the document is silent.
+    if (!result.text && result.inDocument === false) {
+      const match = clauseFor(analysis, question);
+      if (match) {
+        const pointed = await ask([
+          ...askMessages(analysis, question, lang),
+          {
+            role: 'user',
+            content:
+              `The supplied clause titled "${match.title}" on page ${match.page} covers this question. ` +
+              'Answer from it and set in_document to true.',
+          },
+        ]).catch(() => null);
+        if (pointed) {
+          const second = accept(pointed.data);
+          if (second.text && !second.bad.length && !second.drifted && second.known.length) result = second;
+        }
+      }
     }
 
     if (result.text && (result.bad.length || result.drifted || !result.known.length) && result.inDocument) {
