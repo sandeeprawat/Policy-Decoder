@@ -289,5 +289,10 @@ html, body {
 @media (max-width: 640px) {
   .top-stack { display: none; }
   .brand-text { white-space: nowrap; }
-  .top-inner { row-gap: 0.35rem; }
+  /* The header had a fixed height and no wrap, so on a phone the three links
+     wrapped inside their own box and printed on top of the brand. The links
+     now take their own row under it. */
+  .top-inner { height: auto; padding: 0.55rem 0; flex-wrap: wrap; row-gap: 0.35rem; align-items: flex-start; }
+  .top-note { flex: 1 1 100%; font-size: 12px; gap: 0.3rem 0.85rem; }
+  .top-link { padding: 0.15rem 0; }
 }
