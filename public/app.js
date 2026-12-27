@@ -297,7 +297,12 @@ function renderDates() {
 
   const input = $('dates-target');
   if (!input.value) {
-    const soon = addDays(new Date(), 60);
+    // Default to a date far enough out that the notice it implies is still
+    // ahead of today. Sixty days put a two-month notice on today's date, so the
+    // first thing a reader saw was "already past" on a document they had just
+    // opened. The longest notice in the document decides how far out to go.
+    const longestMonths = dated.reduce((m, c) => Math.max(m, c.duration_months || 0, c.duration_days ? Math.ceil(c.duration_days / 30) : 0), 0);
+    const soon = addDays(new Date(), (longestMonths + 2) * 30);
     input.value = soon.toISOString().slice(0, 10);
   }
 
