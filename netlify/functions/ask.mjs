@@ -38,6 +38,37 @@ function cleanAnswer(text) {
   return letters >= 8 ? cleaned : '';
 }
 
+// Turning an answer into the reader's language, keeping every figure as computed.
+// Used both when the model drifts and when it cannot answer in the language at
+// all: a good answer in English is worth more to the reader than a refusal.
+async function translateAnswer(text, lang) {
+  const L = languageFor(lang);
+  if (!text || L.code === 'en-IN') return '';
+  const translated = await chatJSON({
+    messages: [
+      {
+        role: 'system',
+        content:
+          `Translate the answer into ${L.english}, written in ${L.script} script only. ` +
+          'Keep every number, rupee amount and clause reference exactly as it is. Do not add advice. ' +
+          'Return one field, answer.',
+      },
+      { role: 'user', content: JSON.stringify({ answer: text }) },
+    ],
+    schema: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['answer'],
+      properties: { answer: { type: 'string' } },
+    },
+    name: 'policy_answer_translation',
+    maxTokens: 700,
+    temperature: 0.2,
+  }).catch(() => null);
+  const moved = cleanAnswer(translated?.data?.answer);
+  return moved && !wrongScript(moved, lang) ? moved : '';
+}
+
 export async function run(req) {
   if (req.method !== 'POST') return fail(405, 'method', 'POST a question to this endpoint.');
 
@@ -175,32 +206,27 @@ export async function run(req) {
     // not to. Translating what it actually said is better than refusing a question
     // the document does answer, and it keeps every figure exactly as computed.
     if (result.text && result.drifted) {
-      const L = languageFor(lang);
-      const translated = await chatJSON({
-        messages: [
-          {
-            role: 'system',
-            content:
-              `Translate the answer into ${L.english}, written in ${L.script} script only. ` +
-              'Keep every number, rupee amount and clause reference exactly as it is. Do not add advice. ' +
-              'Return one field, answer.',
-          },
-          { role: 'user', content: JSON.stringify({ answer: result.text }) },
-        ],
-        schema: {
-          type: 'object',
-          additionalProperties: false,
-          required: ['answer'],
-          properties: { answer: { type: 'string' } },
-        },
-        name: 'policy_answer_translation',
-        maxTokens: 700,
-        temperature: 0.2,
-      }).catch(() => null);
-      const moved = cleanAnswer(translated?.data?.answer);
-      if (moved && !wrongScript(moved, lang)) {
+      const moved = await translateAnswer(result.text, lang);
+      if (moved) {
         result.text = moved;
         result.drifted = false;
+      }
+    }
+
+    // If the model will not answer in the reader's language at all, get the answer
+    // in English first and translate it. This is how a Kannada follow-up stops
+    // being a refusal: the clause reasoning works in English, the language step is
+    // the only part that fails, so the two are separated.
+    if ((!result.text || result.bad.length || result.drifted) && result.inDocument !== false && languageFor(lang).code !== 'en-IN') {
+      const english = await ask(askMessages(analysis, question, 'en-IN')).catch(() => null);
+      if (english) {
+        const plain = accept(english.data);
+        if (plain.text && plain.bad.length === 0 && plain.known.length) {
+          const moved = await translateAnswer(plain.text, lang);
+          if (moved) {
+            result = { text: moved, known: plain.known, bad: [], drifted: false, inDocument: plain.inDocument };
+          }
+        }
       }
     }
 
