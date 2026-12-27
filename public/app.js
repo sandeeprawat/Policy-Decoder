@@ -657,11 +657,18 @@ function renderMethod() {
     );
   }
   $('method-assumptions').textContent = parts.join(' ');
+  // The stored samples carry a file name and a page count, not a title and a
+  // publisher, so this says what it actually has instead of printing "undefined".
   const src = state.data.source;
-  $('viewer-foot').textContent = src
-    ? `Sample: ${src.title}. ${src.pages_used}. Published by ${src.publisher}.`
-    : 'Your document. Click any finding to jump to its page.';
-  $('viewer-title').textContent = src ? 'Sample policy' : 'Your document';
+  const title = src && (src.title || src.name);
+  const pages = src && (src.pages_used || (src.pages ? `${src.pages} pages read` : ''));
+  const foot = [
+    title ? `Sample: ${title}.` : '',
+    pages ? `${pages}.` : '',
+    src && src.publisher ? `Published by ${src.publisher}.` : '',
+  ].filter(Boolean).join(' ');
+  $('viewer-foot').textContent = foot || 'Your document. Click any finding to jump to its page.';
+  $('viewer-title').textContent = src ? 'Sample document' : 'Your document';
 }
 
 /* ---------- flows ---------- */
