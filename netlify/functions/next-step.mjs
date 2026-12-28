@@ -65,13 +65,18 @@ function prompt(analysis, lang) {
 }
 
 function clean(text) {
-  return String(text || '')
+  const whole = String(text || '')
     .split(/\n+/)
     .filter((line) => !/delivered to you/i.test(line))
     .join(' ')
     .replace(/\s+/g, ' ')
-    .trim()
-    .slice(0, 700);
+    .trim();
+  if (whole.length <= 640) return whole;
+  // Cut at a sentence end rather than mid-word: a note that stops in the
+  // middle of a Devanagari character reads as a bug on the page.
+  const cut = whole.slice(0, 640);
+  const end = Math.max(cut.lastIndexOf('.'), cut.lastIndexOf('\u0964'), cut.lastIndexOf('?'), cut.lastIndexOf('!'));
+  return (end > 200 ? cut.slice(0, end + 1) : cut).trim();
 }
 
 // The core, so the verdict endpoint can serve it without a thirteenth
