@@ -1,6 +1,6 @@
 # FinePrint
 
-**Live app: https://policy-decoder-psi.vercel.app** · **Demo: https://policy-decoder-psi.vercel.app/demo.mp4** (15 seconds, plays in the browser, no sign-in; the same clip is on Drive at https://drive.google.com/file/d/1M2u5_eQ60bAxTaLnlEZGwpAUNg69Ff1U/view) · **Walkthrough: https://policy-decoder-psi.vercel.app/demo-walkthrough.mp4** (82 seconds, captioned, recorded from the deployed site)
+**Live app: https://policy-decoder-psi.vercel.app** · **Demo: https://policy-decoder-psi.vercel.app/demo.mp4** (15 seconds, plays in the browser, no sign-in; the same clip is on Drive at https://drive.google.com/file/d/1M2u5_eQ60bAxTaLnlEZGwpAUNg69Ff1U/view) · **Walkthrough: https://policy-decoder-psi.vercel.app/demo-walkthrough.mp4** (36 seconds, every frame from the deployed site, narrated by Bulbul and dubbed into Hindi by Sarvam Content Studio; the English narration is at /demo-walkthrough-en.mp4)
 
 ![A finished analysis: the spoken verdict, the clause pinned to its page, and what the tenancy costs](docs/screenshot.png)
 
