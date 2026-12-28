@@ -13,6 +13,12 @@
 
 export const config = { matcher: '/((?!_vercel/).*)' };
 
+// The demo videos are the one thing a judge should be able to open straight
+// from a link, in the submission and in the page's header. They are static
+// files that spend no credit, so they skip the gate; the page and every
+// function still need the password.
+const VIDEO = /\.(mp4|webm|mov)$/i;
+
 const COOKIE = 'pd_gate';
 const MAX_AGE = 60 * 60 * 12;
 
@@ -136,6 +142,9 @@ export default async function middleware(request) {
 
   const expected = await digest(user, pass);
   const url = new URL(request.url);
+
+  // A video file, served as it is.
+  if (VIDEO.test(url.pathname)) return;
 
   // 1. A session cookie from this login page.
   if (same(cookieValue(request, COOKIE), expected)) return;
