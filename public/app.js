@@ -221,10 +221,10 @@ async function loadNextStep() {
   if (!analysis || !analysis.clauses || !analysis.clauses.length) return;
   const asked = state.lang;
   try {
-    const res = await api('/api/next-step', {
+    const res = await api('/api/verdict', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ analysis, lang: asked }),
+      body: JSON.stringify({ next: true, analysis, lang: asked }),
     });
     // The reader may have switched language while the agent was writing.
     if (!res || !res.note || asked !== state.lang) return;

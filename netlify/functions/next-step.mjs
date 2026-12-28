@@ -74,20 +74,14 @@ function clean(text) {
     .slice(0, 700);
 }
 
-export async function run(req) {
-  if (req.method !== 'POST') return fail(405, 'method', 'POST the analysis to this endpoint.');
+// The core, so the verdict endpoint can serve it without a thirteenth
+// serverless function: the Hobby plan allows twelve.
+export async function nextStep({ analysis, lang, req }) {
   const key = process.env.SARVAM_API_KEY;
   // No key or no agent means the feature is off, not that the page is broken.
   if (!key || !AGENT) return json({ note: null, off: true });
 
-  let body;
-  try {
-    body = await req.json();
-  } catch {
-    return fail(400, 'body', 'Expected the analysis as JSON.');
-  }
-  const analysis = body?.analysis || body;
-  const lang = typeof body?.lang === 'string' ? body.lang : 'en-IN';
+  const language = typeof lang === 'string' ? lang : 'en-IN';
   if (!analysis?.clauses?.length) return fail(400, 'body', 'No clauses in the analysis.');
 
   const visitor = visitorId(req);
@@ -144,4 +138,16 @@ export async function run(req) {
   } finally {
     clearTimeout(timer);
   }
+}
+
+// Netlify entry point: the same core, reading its own request body.
+export async function run(req) {
+  if (req.method !== 'POST') return fail(405, 'method', 'POST the analysis to this endpoint.');
+  let body;
+  try {
+    body = await req.json();
+  } catch {
+    return fail(400, 'body', 'Expected the analysis as JSON.');
+  }
+  return nextStep({ analysis: body?.analysis || body, lang: body?.lang, req });
 }

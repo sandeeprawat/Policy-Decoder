@@ -3,6 +3,7 @@
 // checked: an unknown clause id or an invented number is rejected, retried
 // once, then replaced by a code-composed script.
 
+import { nextStep } from './next-step.mjs';
 import { chatJSON, translateText, transliterate } from '../../lib/sarvam.mjs';
 import { FINDINGS_SCHEMA, SCRIPT_SCHEMA } from '../../lib/schema.mjs';
 import {
@@ -43,6 +44,10 @@ export async function run(req) {
   const analysis = body?.analysis || body;
   const lang = isLanguage(body?.lang) ? body.lang : DEFAULT_LANGUAGE;
   if (!analysis?.clauses?.length) return fail(400, 'body', 'No clauses in the analysis.');
+
+  // The Cowork "what to do next" note rides on this endpoint rather than a
+  // thirteenth function: the deployment is on a plan that allows twelve.
+  if (body?.next) return nextStep({ analysis, lang, req });
 
   const visitor = visitorId(req);
   const gate = await canModelCall(visitor);
