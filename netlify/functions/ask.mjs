@@ -10,7 +10,7 @@
 import { chatJSON, transcribe, speak, translateText } from '../../lib/sarvam.mjs';
 import { ANSWER_SCHEMA } from '../../lib/schema.mjs';
 import { askMessages, allowedNumbers, inventedNumbers } from '../../lib/verdict.mjs';
-import { embed } from '../../lib/sarvam.mjs';
+import { embed, dictate } from '../../lib/sarvam.mjs';
 import { languageFor, isLanguage, wrongScript, DEFAULT_LANGUAGE } from '../../lib/languages.mjs';
 import { canAsk, recordAsk } from '../../lib/budget.mjs';
 import { json, fail, sarvamFailure, visitorId } from '../../lib/http.mjs';
@@ -225,6 +225,19 @@ export async function run(req) {
     if (audio) {
       const t = await transcribe({ bytes: audio, mime: audioMime, language: lang });
       question = t.transcript;
+      if (!question) {
+        // Second ear. Sarvam Dictate writes finished text from speech with the
+        // fillers removed, so a recording the recogniser hands back empty still
+        // has one more chance before the reader is asked to repeat themselves.
+        // Anything Dictate cannot do - a clip over its 30 second limit, an
+        // outage - leaves the old refusal exactly as it was.
+        try {
+          const said = await dictate({ bytes: audio, mime: audioMime, language: lang });
+          if (said.text) question = said.text;
+        } catch {
+          /* fall through to the refusal below */
+        }
+      }
       if (!question) {
         return fail(422, 'no_speech', 'That recording did not come through as words. Try again, or type the question.');
       }
