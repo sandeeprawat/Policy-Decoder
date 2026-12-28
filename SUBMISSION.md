@@ -17,7 +17,8 @@ Sarvam Document AI extracts every clause with its page anchor, the rupee exposur
 computed in code rather than guessed by a model, Sarvam 105B writes the plain-language
 finding for each clause and the spoken verdict, and Bulbul reads that verdict in the
 reader's language. The reader can then ask questions out loud and get answers that cite
-the page they came from. Two situations are done properly, tenant and borrower, because
+the page they came from, and a Sarvam Cowork agent writes the short note on what to do
+about the clauses that were found. Two situations are done properly, tenant and borrower, because
 those are the two documents where a missed clause costs a month's pay.
 
 ## Details a form will ask for
@@ -29,7 +30,7 @@ those are the two documents where a missed clause costs a month's pay.
 - Code: https://github.com/sandeeprawat/Policy-Decoder
 - Walkthrough: https://policy-decoder-psi.vercel.app/demo-walkthrough.mp4 (36 seconds, every frame captured from the live FinePrint site: hero, Hindi clause findings, tenancy arithmetic, notice dates, a typed Hindi question with its page-cited answer, the highlighted clause. Narrated by Bulbul in English and dubbed into Hindi by Sarvam Content Studio; the English narration is at https://policy-decoder-psi.vercel.app/demo-walkthrough-en.mp4)
 - Demo: https://policy-decoder-psi.vercel.app/demo.mp4 (15 seconds, no sign-in; the same clip on Drive: https://drive.google.com/file/d/1M2u5_eQ60bAxTaLnlEZGwpAUNg69Ff1U/view)
-- Sarvam products used: Document AI, Sarvam 105B, Saaras, Bulbul, Sarvam Translate (Mayura), Sarvam Prism (document-type decision), Token Factory (EmbeddingGemma 2 clause retrieval), Language Identification, Transliteration
+- Sarvam products used, all eleven on the hackathon's list: Document AI (extraction and OCR), Sarvam 105B (findings, verdict, answers), Saaras (the spoken question), Bulbul (the spoken verdict and answer), Mayura / Sarvam Translate (language repair and the summary), Sarvam Prism (document-type decision), Token Factory with EmbeddingGemma 2 (clause retrieval for the follow-up), Dictate (second ear when the recogniser returns nothing), Content Studio (the Hindi dub of the walkthrough), Cowork (the what-to-do-next note), Voice Agents (FinePrint Reader, the companion phone agent, plus the graded test the repo runs). Language Identification and Transliteration are used inside the pipeline as well.
 - Indian languages, each run end to end through the pipeline and each recorded in the free
   worked sample so a reviewer can hear it without spending a live run: Hindi, Bengali, Tamil,
   Telugu, Marathi, Kannada, Gujarati, Malayalam, Odia, Punjabi. English is also offered.
@@ -55,6 +56,10 @@ those are the two documents where a missed clause costs a month's pay.
   opens WhatsApp with the text ready rather than delivering through the API. The
   `/whatsapp.html` page says so on the page, and so does the README.
 - Not connected: nothing else. No mocked analysis, no canned findings.
+- Worth knowing: FinePrint Reader, the Voice Agents piece, is a companion phone agent
+  that answers about a sample rental agreement, not a document a visitor uploads; the
+  web app's uploads do not flow into Samvaad. The Cowork note and the voice agent are
+  both optional in the page's path, so the app works exactly as before without them.
 
 ## Limits, so nobody mistakes a cap for a bug
 
@@ -67,8 +72,10 @@ as an error.
 
 > FinePrint, Save More Money track. Upload a rental agreement or a loan paper and it
 > pins every clause that can cost you money to its page, prices it in rupees with the
-> arithmetic shown, and reads you the verdict in Hindi, Tamil, Telugu, Marathi, Kannada or
-> Gujarati. Document AI extracts, Sarvam 105B writes, Bulbul speaks, Saaras hears your
-> follow-up question. Live: https://policy-decoder-psi.vercel.app Code:
-> https://github.com/sandeeprawat/Policy-Decoder Demo:
-> https://drive.google.com/file/d/1M2u5_eQ60bAxTaLnlEZGwpAUNg69Ff1U/view
+> arithmetic shown, and reads you the verdict in Hindi, Bengali, Tamil, Telugu, Marathi,
+> Kannada, Gujarati, Malayalam, Odia or Punjabi. Document AI extracts, Sarvam 105B writes,
+> Bulbul speaks, Saaras hears your follow-up question, a Cowork agent says what to do next,
+> and the walkthrough on the page is dubbed into Hindi by Content Studio. Live:
+> https://policy-decoder-psi.vercel.app Code:
+> https://github.com/sandeeprawat/Policy-Decoder Walkthrough:
+> https://policy-decoder-psi.vercel.app/demo-walkthrough.mp4
