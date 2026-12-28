@@ -204,8 +204,35 @@ function renderAll(data) {
   // without spending one of the three live runs. A question costs one model
   // call, which is capped per visitor.
   $('ask-card').hidden = false;
+  loadNextStep();
   const first = data.analysis.clauses.find((c) => c.exposure_inr > 0) || data.analysis.clauses[0];
   if (first) focusClause(first.id);
+}
+
+// Cowork writes the next step: a short note built from the clauses that were
+// found, in the reader's language. It is optional by design - if the agent is
+// slow, the visitor is out of model calls, or anything else fails, no card
+// appears and the page is exactly what it was before.
+async function loadNextStep() {
+  const card = $('next-card');
+  if (!card) return;
+  card.hidden = true;
+  const analysis = state.data && state.data.analysis;
+  if (!analysis || !analysis.clauses || !analysis.clauses.length) return;
+  const asked = state.lang;
+  try {
+    const res = await api('/api/next-step', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ analysis, lang: asked }),
+    });
+    // The reader may have switched language while the agent was writing.
+    if (!res || !res.note || asked !== state.lang) return;
+    $('next-note').textContent = res.note;
+    card.hidden = false;
+  } catch {
+    // No note, no card.
+  }
 }
 
 function renderSummary() {
@@ -1048,6 +1075,7 @@ document.querySelectorAll('#doc-types .chip').forEach((chip) => {
         if (state.data && state.data.verdicts && state.data.verdicts[state.lang]) {
           renderVerdict();
         }
+        if (state.data && state.data.analysis) loadNextStep();
       });
       const L = cfg.languages.find((l) => l.code === state.lang);
       if (L) {
