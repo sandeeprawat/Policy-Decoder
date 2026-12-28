@@ -22,6 +22,9 @@ Tamil. Nothing is mocked in that path: Document AI extracts, Sarvam 105B writes,
 | **Sarvam 105B (`sarvam-105b`)** | Writes one plain-English finding per clause and the spoken verdict script, under a strict JSON schema so it cannot answer in prose or invent a field. It also answers the spoken follow-up question, using only the extracted clauses. |
 | **`saaras:v4` (speech to text)** | Transcribes the reader's spoken question in the language they picked. |
 | **Bulbul v4 Flash (`bulbul:v4-flash`)** | Speaks the verdict and the answer in Hindi, Tamil, Telugu, Marathi, Kannada, Gujarati or English. |
+| **Sarvam Prism (`sarvam-prism`)** | Decides which kind of document an upload is - rental agreement, loan, insurance policy or job offer - as a choice with a calibrated probability instead of a parsed chat reply. It overrides the extractor only at 0.75 confidence or better, and the screen names the confidence when it does. |
+| **Token Factory (`embeddinggemma-2`)** | Embeds the question and the clauses on the spoken follow-up so the model reads the eight that matter instead of all of them. A clause whose title shares a word with the question is always kept, and a failed embedding call sends every clause exactly as before. |
+| **Mayura / Sarvam Translate (`mayura:v1`)** | The second path for the verdict and the follow-up when the model drifts out of the reader's language, and the composed summary in the chosen language. |
 
 Upload a rental agreement, a loan paper, a job offer or an insurance policy. FinePrint finds the clauses that
 cost you money or tie your hands, pins every one of them to its page, prices each in rupees, flags what is unusual
