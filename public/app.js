@@ -326,8 +326,17 @@ function addDays(date, days) {
 }
 
 function addMonths(date, months) {
+  // setMonth alone rolls over: 30 August minus six months became 30 February,
+  // which JavaScript turns into 2 March, and 30 April minus two months became
+  // 2 March the same way. A notice deadline that lands in the wrong month is
+  // exactly the kind of answer this app must not give, so the day is clamped
+  // to the last day of the month the arithmetic actually lands in.
   const d = new Date(date.getTime());
+  const day = d.getDate();
+  d.setDate(1);
   d.setMonth(d.getMonth() + months);
+  const lastDay = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+  d.setDate(Math.min(day, lastDay));
   return d;
 }
 
