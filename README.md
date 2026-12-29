@@ -1,6 +1,6 @@
 # FinePrint
 
-**Live app: https://policy-decoder-psi.vercel.app** · **Demo: https://policy-decoder-psi.vercel.app/demo.mp4** (15 seconds, plays in the browser, no sign-in; the same clip is on Drive at https://drive.google.com/file/d/1M2u5_eQ60bAxTaLnlEZGwpAUNg69Ff1U/view) · **Walkthrough: https://policy-decoder-psi.vercel.app/demo-walkthrough.mp4** (36 seconds, every frame from the deployed site, narrated by Bulbul and dubbed into Hindi by Sarvam Content Studio; the English narration is at /demo-walkthrough-en.mp4)
+**Live app: https://policy-decoder-psi.vercel.app** · **Demo: https://policy-decoder-psi.vercel.app/demo.mp4** (15 seconds, plays in the browser, no sign-in; the same clip is on Drive at https://drive.google.com/file/d/1M2u5_eQ60bAxTaLnlEZGwpAUNg69Ff1U/view) · **Walkthrough: https://policy-decoder-psi.vercel.app/demo-walkthrough.mp4** (1 minute 43: the problem, the solution, and the app working end to end, every frame from the deployed site, narrated by Bulbul and dubbed into Hindi by Sarvam Content Studio; the English narration is at /demo-walkthrough-en.mp4)
 
 ![A finished analysis: the spoken verdict, the clause pinned to its page, and what the tenancy costs](docs/screenshot.png)
 
@@ -194,8 +194,10 @@ node scripts/rebuild-sample.mjs
 
 ## Password on the deployment
 
-The Vercel deployment sits behind HTTP basic auth: `middleware.js` answers every request that is not authenticated
-with a 401 before the filesystem or any function sees it, so nothing runs and nothing is spent without the password.
+The Vercel deployment sits behind one password: `middleware.js` runs before the filesystem and before any function,
+so nothing runs and nothing is spent without it. An unauthenticated request gets a login card that prints the
+username and password on the page and offers one button into the demo; HTTP basic auth is accepted as well, so
+`curl -u user:pass` works for scripted checks. The three demo videos are the only paths that skip the gate.
 The username and password are the `SITE_USER` and `SITE_PASSWORD` environment variables on the project; if either is
 missing the gate stays open rather than breaking the site. The spend caps below still apply inside it, so the
 password decides who gets in and the caps decide how much they can spend.
